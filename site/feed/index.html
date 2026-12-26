@@ -143,6 +143,35 @@ h1{margin-right:auto}
 <rect x="266" y="56" width="68" height="104" rx="13" fill="#1f6343"/><rect x="284" y="74" width="32" height="68" rx="8" fill="#0c2418"/><rect id="nub" x="284" y="108" width="32" height="34" rx="8" fill="#6fe0b1"/>
 <g id="who"><ellipse cx="130" cy="446" rx="108" ry="104" fill="#00a76c"/><g id="push"><path id="arm" d="M168 479L296 176" stroke="#00a76c" stroke-width="40" stroke-linecap="round"/></g><ellipse cx="130" cy="462" rx="62" ry="74" fill="#3fc592"/><svg x="24" y="218" width="212" height="148" viewBox="0 0 398 278" style="position:static;transform:none"><use href="#koala"/></svg></g>
 </svg></div>
+<style>
+#casa{position:fixed;inset:0;z-index:9;overflow:hidden;background:#14432c;--g:#00a76c;--d:#14432c;--luz:#fff;opacity:0;transition:opacity .16s;cursor:pointer}
+:root[data-theme=dark] #casa{--luz:#0f5a3b}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #casa{--luz:#0f5a3b}}
+#casa.in{opacity:1}#casa.out{opacity:0;transition-duration:.38s}
+#casa p{position:absolute;left:24px;right:24px;top:max(9vh,calc(100vh - 700px));margin:0;text-align:center;font:500 clamp(26px,7vw,36px)/1.15 Outfit,Figtree,system-ui,sans-serif;color:#eaf6ef;opacity:0;transform:translateY(8px);transition:.4s}
+#casa.c p{opacity:1;transform:none}
+#casa>svg{position:absolute;left:50%;bottom:0;width:min(440px,100vw);height:auto;transform:translateX(-50%);overflow:visible}
+#luz{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:var(--luz);transform:scale(0);transition:transform .55s cubic-bezier(.5,0,.3,1)}
+#ele{transform:translateY(300px);transition:transform .42s cubic-bezier(.2,.9,.3,1.15)}.a #ele{transform:none}
+#mao{transform:rotate(-70deg);transform-origin:120px 404px;transition:transform .36s cubic-bezier(.3,0,.2,1)}.b #mao{transform:none}.c #mao{transform:rotate(11deg);transition:transform .6s cubic-bezier(.4,0,.2,1)}
+#folha{transform-origin:326px 250px;transition:transform .65s cubic-bezier(.4,0,.2,1)}.c #folha{transform:scaleX(.2) skewY(-9deg)}
+#raio{opacity:0;transition:opacity .5s .15s}.c #raio{opacity:.9}
+.voa{opacity:0;transform:translate(258px,290px) scale(.2)}
+.c .voa{animation:voa 1.25s var(--t) cubic-bezier(.2,.7,.4,1) both}
+@keyframes voa{0%{opacity:0;transform:translate(258px,290px) scale(.2)}20%{opacity:1}100%{opacity:1;transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r))}}
+</style>
+<div id="casa" hidden><p role="status">Pode entrar.<br>Tem muita história aqui.</p><svg viewBox="0 0 360 440" aria-hidden="true">
+<path id="raio" d="M196 420V110L-160 440V560H260Z" fill="#6fe0b1" fill-opacity=".22"/>
+<path d="M-600 420H960V900H-600Z" fill="#0f3422"/>
+<path d="M182 420V96H340V420Z" fill="#0b2a1b"/><rect id="vao" x="196" y="110" width="130" height="310" fill="#eafff5"/>
+<g id="folha"><rect x="196" y="110" width="130" height="310" fill="#1f7a52"/><path d="M212 128H310V236H212ZM212 254H310V402H212Z" fill="#186341"/><circle cx="212" cy="268" r="9" fill="#ffd84a"/></g>
+<g class="voa" style="--x:34px;--y:150px;--r:-16deg;--t:.05s"><path d="M-24-15Q-12-21 0-13Q12-21 24-15V15Q12 9 0 17Q-12 9-24 15Z" fill="#eafff5"/><path d="M0-13V17" stroke="#14432c" stroke-width="2.500"/></g>
+<g class="voa" style="--x:112px;--y:96px;--r:20deg;--t:.16s"><path d="M0-19L5.500-6L19-5L8.500 4L12 18L0 10L-12 18L-8.500 4L-19-5L-5.500-6Z" fill="#ffd84a"/></g>
+<g class="voa" style="--x:32px;--y:62px;--r:-12deg;--t:.24s"><circle r="13" fill="#6fe0b1"/><ellipse rx="24" ry="6.500" fill="none" stroke="#eafff5" stroke-width="3" transform="rotate(-20)"/></g>
+<g class="voa" style="--x:152px;--y:34px;--r:28deg;--t:.1s"><circle r="15" fill="#eafff5"/><path d="M0-7L7-2L4 6H-4L-7-2Z" fill="#14432c"/><path d="M0-7V-14M7-2L14-4M4 6L8 12M-4 6L-8 12M-7-2L-14-4" stroke="#14432c" stroke-width="2"/></g>
+<g class="voa" style="--x:88px;--y:14px;--r:10deg;--t:.32s"><path d="M0-18A14 14 0 0 1 7 8V13H-7V8A14 14 0 0 1 0-18Z" fill="#ffd84a"/><path d="M-6 17H6M-4 21H4" stroke="#eafff5" stroke-width="3" stroke-linecap="round"/></g>
+<g class="voa" style="--x:318px;--y:56px;--r:12deg;--t:.2s"><path d="M-6 12V-14L12-18V8" fill="none" stroke="#6fe0b1" stroke-width="4"/><circle cx="-11" cy="12" r="6" fill="#6fe0b1"/><circle cx="7" cy="8" r="6" fill="#6fe0b1"/></g>
+<g id="ele"><path id="mao" d="M96 470L206 276" stroke="#00a76c" stroke-width="36" stroke-linecap="round"/><ellipse cx="76" cy="450" rx="96" ry="98" fill="#00a76c"/><ellipse cx="76" cy="464" rx="54" ry="68" fill="#3fc592"/><svg x="-22" y="240" width="196" height="137" viewBox="0 0 398 278"><use href="#koala"/></svg></g>
+</svg><div id="luz"></div></div>
 <main id="feed" hidden tabindex="0" aria-label="Feed"></main>
 
 <style>
@@ -274,13 +303,27 @@ const guardado=c=>`<p class="cat">${esc(c.c)}</p><p class="big${c.p[0].length>70
 // Depois dos cinco de hoje, o feed pede conta. Ficam livres os cinco, a resposta do palpite e o card recebido por link.
 // DIAS_LIVRES = quantos dias de uso a pessoa tem antes de a conta ser pedida (0 = desde o primeiro)
 const DIAS_LIVRES=0;
-let entrou=false,livre=false,trava=false;
+let entrou=false,livre=false,trava=false,daPorta=false;
 const logado=()=>{try{return entrou||!!localStorage.getItem('koanzo-conta')}catch{return true}};
 const trancado=()=>!livre&&!logado()&&navigator.onLine!==false&&(H.d||1)>DIAS_LIVRES;
 const fim=()=>`<article class="pause fim"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">Por hoje é isso.</p><p class="by">${adeus()}</p>${trava?'<p class="porta">Quer ler mais agora? Entre na sua conta. É grátis, e seus salvos vão com você para qualquer aparelho.</p><button class="entra" data-a="entrar">Entrar ou criar conta</button>':'<button class="more" data-a="segue">Quero ler mais um pouco</button>'}</article>`;
 // Abre o feed para quem entrou, ou para todos se o login estiver fora do ar
 const abrir=()=>{if(!trava)return;trava=false;const f=feed.querySelector('.fim');if(f){f.insertAdjacentHTML('afterend',fim());olho.observe(f.nextElementSibling);f.remove()}add(8)};
-addEventListener('koanzo-entrou',()=>{entrou=true;if(!trava)return;abrir();setTimeout(()=>{$('conta')?.close();feed.querySelector('[data-a=segue]')?.click()},1500)});
+addEventListener('koanzo-entrou',()=>{
+  entrou=true;const segue=daPorta;daPorta=false;abrir();if(!$('conta')?.open)return;
+  $('conta').close();const depois=()=>{if(segue)feed.querySelector('[data-a=segue]')?.click()};
+  calm.matches?depois():porta(depois);
+});
+addEventListener('koanzo-saiu',()=>{entrou=false;if(!feed.hidden)show(true)});
+// Ao entrar na conta, o coala abre a porta e o que há lá dentro escapa. Tocar na tela pula
+const porta=depois=>{
+  const L=$('casa'),F=$('luz'),T=[],at=(ms,f)=>T.push(setTimeout(f,ms));
+  const end=()=>{T.forEach(clearTimeout);skip=0;L.classList.add('out');depois();setTimeout(()=>{L.hidden=true;L.className='';F.style.transform=''},400)};
+  skip=end;L.hidden=false;L.offsetWidth;L.classList.add('in');
+  at(120,()=>L.classList.add('a'));at(520,()=>L.classList.add('b'));at(900,()=>L.classList.add('c'));
+  at(2150,()=>{const r=$('vao').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;F.style.left=x+'px';F.style.top=y+'px';F.offsetWidth;F.style.transform=`scale(${Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/9})`});
+  at(2700,end);
+};
 addEventListener('koanzo-login-falhou',()=>{livre=true;abrir()});
 const adeus=()=>`Amanhã tem mais cinco${Number.isInteger(H.g)?', e a resposta do seu palpite':''}.`;
 const hoje=()=>{
@@ -332,7 +375,7 @@ const lights=on=>{
   if(on){at(1050,()=>F.style.transform=place());at(2050,end)}
   else{at(1060,()=>F.style.transform='scale(0)');at(1950,()=>L.classList.remove('a','b'));at(2350,end)}
 };
-$('lamp').onclick=()=>skip&&skip();
+$('lamp').onclick=$('casa').onclick=()=>skip&&skip();
 $('mode').onclick=()=>{if(skip)return;const on=dark();calm.matches?setMode(on?'light':'dark'):lights(on)};
 night.addEventListener('change',face);face();
 const show=(f,first)=>{$('pick').hidden=$('tag').hidden=f;feed.hidden=$('nav').hidden=!f;if(f){feed.innerHTML='';last='';count=0;trava=trancado();if(first)add(1,first);hoje();if(!trava)add(8);feed.scrollTop=0;feed.focus({preventScroll:true})}else $('go').disabled=!sel.size};
@@ -400,7 +443,7 @@ feed.addEventListener('scroll',e=>{
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.closest('[data-id]')?.dataset.id,c=by[id];
-  if(a==='entrar'){window.koanzoMedir?.send('porta_entrar');return $('eu')?$('eu').click():(livre=true,abrir())}
+  if(a==='entrar'){window.koanzoMedir?.send('porta_entrar');daPorta=true;return $('eu')?$('eu').click():(livre=true,abrir())}
   if(a==='segue')return feed.scrollBy({top:feed.clientHeight,behavior:calm.matches?'auto':'smooth'});
   if(a==='more'){const i=b.nextElementSibling;i.hidden=!i.hidden;b.setAttribute('aria-expanded',!i.hidden);b.textContent=i.hidden?b.dataset.l:'Esconder'}
   else if(a==='prev'||a==='next')slide(b.closest('article').querySelector('.car'),a==='next'?1:-1);

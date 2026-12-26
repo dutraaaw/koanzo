@@ -99,12 +99,12 @@ $('cform').onsubmit=e=>{e.preventDefault();busy($('cok'),async()=>{const x=await
   else{await x.U.signInWithEmailAndPassword(x.auth,m,p);done('email',false)}})};
 $('cforgot').onclick=()=>busy($('cforgot'),async()=>{const m=$('ce').value.trim();if(!m||!$('ce').checkValidity()){say('Escreva seu e-mail ali em cima primeiro.');$('ce').focus();return}const x=await load();await x.U.sendPasswordResetEmail(x.auth,m).catch(e=>{if(e.code!=='auth/user-not-found')throw e});say('Se esse e-mail tiver conta, a mensagem para criar outra senha chega em instantes. Olhe também o spam.')});
 const forget=()=>{mem.set('koanzo-conta',null);mem.set('koanzo-pendente',null);apply({salvos:[],curtidos:[],temas:koanzoFeed.data().temas})};
-$('cbye').onclick=()=>busy($('cbye'),async()=>{const x=await load();await flush();if(mem.get('koanzo-pendente')){say('Há mudanças ainda não guardadas. Conecte à internet antes de sair.');return}await x.U.signOut(x.auth);forget();swap(false);say('Você saiu. Seus salvos continuam na conta.')});
+$('cbye').onclick=()=>busy($('cbye'),async()=>{const x=await load();await flush();if(mem.get('koanzo-pendente')){say('Há mudanças ainda não guardadas. Conecte à internet antes de sair.');return}await x.U.signOut(x.auth);forget();dispatchEvent(new Event('koanzo-saiu'));swap(false);say('Você saiu. Seus salvos continuam na conta.')});
 $('cdel').onclick=()=>{$('cdelf').hidden=!$('cdelf').hidden};
 $('cdelf').onsubmit=e=>{e.preventDefault();busy($('cdelok'),async()=>{const x=await load(),u=x.auth.currentUser;
   if($('cdelp').hidden)await x.U.reauthenticateWithPopup(u,new x.U.GoogleAuthProvider);
   else await x.U.reauthenticateWithCredential(u,x.U.EmailAuthProvider.credential(u.email,$('cdp').value));
-  clearTimeout(timer);mem.set('koanzo-pendente',null);await writing;await x.F.deleteDoc(doc(x));await x.U.deleteUser(u);forget();$('cdelf').reset();swap(true);say('Conta e dados excluídos.')})};
+  clearTimeout(timer);mem.set('koanzo-pendente',null);await writing;await x.F.deleteDoc(doc(x));await x.U.deleteUser(u);forget();$('cdelf').reset();dispatchEvent(new Event('koanzo-saiu'));swap(true);say('Conta e dados excluídos.')})};
 
 // Convite ao salvar o primeiro card
 document.addEventListener('click',e=>{
