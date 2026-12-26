@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Koanzo</title>
+<meta name="claude:search" content="Koanzo, protótipo de um feed de rolagem infinita em português. A pessoa escolhe os temas numa tela inicial (histórias reais, curiosidades, ciência, medicina, motivação, humor, trechos de livros) e rola um card de texto por tela, com uma pausa a cada dez, podendo curtir, salvar, compartilhar como texto ou imagem e conferir a fonte. Visual limpo, só tipografia, parecido com um TikTok de texto ou o Deepstash.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#141414;--dim:#666;--line:#e4e4e4;--on:#d1331f}
+@media (prefers-color-scheme:dark){:root{--bg:#111;--ink:#f2f2f2;--dim:#a0a0a0;--line:#2c2c2c;--on:#ff7a66}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button{font:500 15px/1 Figtree,system-ui,sans-serif;color:var(--dim);background:none;border:0;min-height:44px;padding:0;cursor:pointer}
+button[aria-pressed=true]{color:var(--on)}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--on);outline-offset:3px;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{flex:none;min-height:52px;width:100%;max-width:640px;margin:auto;padding:4px 24px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:0}
+#tag{color:var(--dim);font-size:15px}
+main{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;outline:0}
+main::-webkit-scrollbar{display:none}
+article{min-height:100%;max-width:640px;margin:auto;padding:8px 24px 10px;display:flex;flex-direction:column;scroll-snap-align:start;scroll-snap-stop:always}
+.txt{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.cat{color:var(--dim);font-size:15px;margin:0 0 8px}
+.big{font-size:clamp(26px,7.2vw,40px);line-height:1.18;font-weight:500;letter-spacing:-.01em;margin:0;text-wrap:pretty}
+.big.long{font-size:clamp(23px,6.4vw,34px)}
+.by{color:var(--dim);margin:16px 0 0}
+.more{margin-top:12px;text-decoration:underline;text-underline-offset:4px}
+.info{margin-top:12px;font-size:17px;line-height:1.43}.info p{margin:0 0 10px;text-wrap:pretty}
+.info a{color:var(--dim);font-size:15px;display:inline-block;padding:8px 0}
+.pause{justify-content:center}
+.act{display:flex;gap:28px;border-top:1px solid var(--line);padding-top:8px}
+</style>
+<header><h1>Koanzo</h1><span id="tag">Pare. Pense. Aprenda.</span><div id="nav" hidden><button id="topics">Temas</button><button id="open">Salvos</button></div></header>
+<style>
+#pick{flex:1;min-height:0;overflow-y:auto}
+#pick form{max-width:640px;min-height:100%;margin:auto;padding:16px 24px 24px;display:flex;flex-direction:column}
+#pick h2{font-size:clamp(26px,7.2vw,40px);line-height:1.18;font-weight:500;letter-spacing:-.01em;margin:0 0 8px}
+#pick p{margin:0 0 16px;color:var(--dim)}
+#pick label{display:flex;align-items:center;gap:16px;min-height:58px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+#pick label span{flex:1}
+#pick small{display:block;font-size:15px;line-height:1.35;color:var(--dim)}
+#pick input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--on)}
+#go{margin-top:12px;width:100%;min-height:52px;background:var(--ink);color:var(--bg);border-radius:6px;font-size:17px}
+#go:disabled{opacity:.35;cursor:default}
+[hidden]{display:none!important}
+header div{display:flex;gap:24px}
+.note{color:var(--dim);font-size:15px}
+</style>
+<section id="pick" hidden><form id="themes">
+<h2>O que você quer ver mais?</h2>
+<p>Escolha um ou mais temas. De vez em quando vem uma surpresa de outro.</p>
+<div id="opts"></div>
+<button id="go">Começar</button>
+</form></section>
+
+<main id="feed" hidden tabindex="0" aria-label="Feed"></main>
+
+<style>
+dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}
+dialog>div{max-width:640px;margin:auto;padding:4px 24px 40px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h2{font-size:15px;font-weight:600;margin:0}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line);padding:16px 0 6px}
+li p{margin:0 0 8px}li p:first-child{font-weight:600}
+.none{color:var(--dim)}
+</style>
+<dialog id="saved" aria-labelledby="st"><div>
+<div class="top"><h2 id="st">Salvos</h2><button id="close">Fechar</button></div>
+<ul id="list"></ul>
+</div></dialog>
+
+<style>
+#share{inset:auto 0 0;height:auto;max-width:640px;max-height:92%;margin:0 auto;border-top:1px solid var(--line)}
+#share::backdrop{background:#0008}
+#share>div{padding:8px 24px 24px}
+#share .row{display:flex;align-items:center;width:100%;min-height:52px;border-top:1px solid var(--line);font:500 17px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);text-align:left;text-decoration:none}
+#share img{display:block;max-width:100%;max-height:46vh;margin:4px auto 8px;border:1px solid var(--line)}
+#share p{margin:0 0 12px;color:var(--dim);font-size:15px;text-align:center}
+</style>
+<dialog id="share" aria-labelledby="sht"><div>
+<div class="top"><h2 id="sht">Compartilhar</h2><button id="shx">Fechar</button></div>
+<div id="shi" hidden><img id="shp" alt="Imagem do card"><p>Toque e segure a imagem para salvar ou enviar.</p></div>
+<button class="row" id="sh1">Enviar como imagem</button>
+<a class="row" id="sh2" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+<button class="row" id="sh3">Copiar texto</button>
+</div></dialog>
+
+<script>
+// Os cards ficam em cards.json: c = categoria, t = título, x = texto, by = obra, s = [fonte, link], q = busca na Wikipédia
+fetch('cards.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(CARDS=>{
+// Todo texto vindo de cards.json passa por aqui antes de entrar na página
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),link=u=>/^https:\/\//.test(u)?esc(u):'#';
+const by=Object.fromEntries(CARDS.map(c=>[c.id,c])),$=i=>document.getElementById(i),feed=$('feed');
+const load=k=>{try{return new Set(JSON.parse(localStorage.getItem(k))||[])}catch{return new Set}};
+const store=(k,s)=>{try{localStorage.setItem(k,JSON.stringify([...s]))}catch{}};
+const S={like:load('feed-like'),save:load('feed-save')};
+
+// Temas: [nome no card, nome na lista, descrição, peso]
+const THEMES=[['História real','Histórias reais','Brasileiros que viraram o jogo',3],['Curiosidade','Curiosidades','Fatos improváveis para contar no almoço',3],['Ciência','Ciência','Espaço, natureza e física sem fórmula',3],['Medicina','Corpo e medicina','Descobertas, mitos e sinais de alerta',3],['Motivação','Motivação','Um empurrão, sem frase pronta',2.5],['Humor','Humor','Para rir de si mesmo',2],['Livro','Trechos de livros','Clássicos brasileiros',1.5]];
+const base=Object.fromEntries(THEMES.map(t=>[t[0],t[3]])),sel=load('feed-temas');
+// Sorteio: não repete a categoria anterior (se houver outra escolhida); curtidas aumentam a chance;
+// 1 em cada 8 cards é surpresa de tema não escolhido, exceto Medicina; sai sempre um dos menos vistos.
+const seen={};let last='';
+const pick=()=>{
+  const on=THEMES.map(t=>t[0]).filter(c=>sel.has(c)),off=THEMES.map(t=>t[0]).filter(c=>!sel.has(c)&&c!=='Medicina'&&c!==last);
+  let cats=off.length&&last&&Math.random()<.125?off:on.filter(c=>c!==last);if(!cats.length)cats=on;
+  const w=cats.map(c=>[c,base[c]+.5*[...S.like].filter(i=>by[i]?.c===c).length]);
+  let r=Math.random()*w.reduce((a,x)=>a+x[1],0),cat=w[0][0];
+  for(const [c,v] of w){cat=c;if((r-=v)<0)break}
+  const pool=CARDS.filter(x=>x.c===cat),min=Math.min(...pool.map(x=>seen[x.id]||0)),p=pool.filter(x=>(seen[x.id]||0)===min);
+  return p[Math.random()*p.length|0];
+};
+const paras=c=>c.x?c.x.split('\n').map(p=>`<p>${esc(p)}</p>`).join(''):'';
+const html=c=>`<article data-id="${esc(c.id)}"><div class="txt"><p class="cat">${esc(c.c)}</p><p class="big${c.t.length>70?' long':''}">${esc(c.t)}</p>${c.by?`<p class="by">${esc(c.by)}</p>`:''}${c.r?'<button class="more" data-a="more" aria-expanded="false">Ver resposta</button>':''}${c.x?`<div class="info"${c.r?' hidden':''}>${paras(c)}${c.c==='Medicina'?'<p class="note">Informação geral. Não substitui consulta médica.</p>':''}${c.s?`<a href="${link(c.s[1])}" target="_blank" rel="noopener">Fonte: ${esc(c.s[0])}</a>`:c.q?`<a href="https://pt.wikipedia.org/w/index.php?search=${encodeURIComponent(c.q)}" target="_blank" rel="noopener">Conferir na Wikipédia</a>`:''}</div>`:''}</div><div class="act"><button data-a="like" aria-pressed="${S.like.has(c.id)}">${S.like.has(c.id)?'Curtido':'Curtir'}</button><button data-a="save" aria-pressed="${S.save.has(c.id)}">${S.save.has(c.id)?'Salvo':'Salvar'}</button><button data-a="share">Compartilhar</button></div></article>`;
+// Pausa a cada 10 cards
+const PAUSES=['Qual desses você vai contar para alguém hoje?','O que você leu aqui que ainda não sabia ontem?','Algum desses cards mudou o jeito como você vê alguma coisa?','Se fosse para guardar só um, qual seria?','Respire fundo. Do que você ainda se lembra?','Que pergunta ficou na sua cabeça?'];
+let count=0,turn=Math.random()*PAUSES.length|0;
+const pause=()=>`<article class="pause"><p class="cat">Pausa</p><p class="big">${PAUSES[turn++%PAUSES.length]}</p><p class="by">Continue quando quiser.</p></article>`;
+const add=(n,first)=>{let h='';while(n--){const c=first||pick();first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h)};
+const paint=()=>{for(const b of document.querySelectorAll('[data-a=like],[data-a=save]')){const a=b.dataset.a,on=S[a].has(b.closest('[data-id]').dataset.id);b.setAttribute('aria-pressed',on);b.textContent=a==='like'?(on?'Curtido':'Curtir'):(on?'Salvo':'Salvar')}};
+const list=()=>{$('list').innerHTML=[...S.save].reverse().filter(i=>by[i]).map(i=>`<li data-id="${esc(i)}"><p>${esc(by[i].t)}</p>${by[i].by?`<p class="none">${esc(by[i].by)}</p>`:''}${paras(by[i])}<button data-a="drop">Remover</button></li>`).join('')||'<li class="none">Nada salvo ainda. Toque em Salvar num card para guardar aqui.</li>'};
+
+$('opts').innerHTML=THEMES.map((t,i)=>`<label for="t${i}"><span>${t[1]}<small>${t[2]}</small></span><input type="checkbox" id="t${i}" value="${t[0]}"${sel.has(t[0])?' checked':''}></label>`).join('');
+const show=(f,first)=>{$('pick').hidden=$('tag').hidden=f;feed.hidden=$('nav').hidden=!f;if(f){feed.innerHTML='';last='';count=0;add(8,first);feed.scrollTop=0;feed.focus({preventScroll:true})}else $('go').disabled=!sel.size};
+$('themes').addEventListener('change',e=>{e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);store('feed-temas',sel);$('go').disabled=!sel.size});
+$('themes').addEventListener('submit',e=>{e.preventDefault();if(sel.size){store('feed-ok',['1']);show(true)}});
+$('topics').onclick=()=>show(false);
+// Compartilhar: a imagem é desenhada ao abrir o painel, para o envio partir direto do toque
+let cur,file;
+const site=()=>location.protocol==='https:'&&!/claude/.test(location.hostname)?location.origin+location.pathname:'';
+const message=c=>[c.t+(c.by?'\n'+c.by:''),c.x,'Koanzo'+(site()?': '+site()+'#'+c.id:'')].filter(Boolean).join('\n\n');
+const draw=c=>{
+  const W=1080,H=1350,M=90,k=document.createElement('canvas'),g=k.getContext('2d'),F=(w,s)=>g.font=`${w} ${s}px Figtree,system-ui,sans-serif`;
+  k.width=W;k.height=H;
+  const wrap=t=>t.split('\n').map(p=>{const o=[];let l='';for(const w of p.split(' ')){const n=l?l+' '+w:w;if(l&&g.measureText(n).width>W-2*M){o.push(l);l=w}else l=n}return o.concat(l)});
+  let f=1.25,T,X,B,h;
+  do{f-=.05;F(500,72*f);T=wrap(c.t)[0];F(400,29);B=c.by?wrap(c.by)[0]:[];F(400,38*f);X=c.x&&!c.r?wrap(c.x):[];
+    h=T.length*84*f+(B.length?16+B.length*40:0)+(X.length?34*f+X.flat().length*54*f+(X.length-1)*22*f:0)}while(h>H-390&&f>.4);
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='top';
+  g.fillStyle='#666';F(400,32);g.fillText(c.c,M,M);
+  let y=165+Math.max(0,(H-390-h)/2);
+  g.fillStyle='#141414';F(500,72*f);for(const l of T){g.fillText(l,M,y);y+=84*f}
+  if(B.length){y+=16;g.fillStyle='#666';F(400,29);for(const l of B){g.fillText(l,M,y);y+=40}}
+  g.fillStyle='#141414';F(400,38*f);if(X.length)y+=34*f;for(const p of X){for(const l of p){g.fillText(l,M,y);y+=54*f}y+=22*f}
+  g.fillStyle='#e4e4e4';g.fillRect(M,H-160,W-2*M,2);
+  g.fillStyle='#141414';F(600,44);g.fillText('Koanzo',M,H-120);
+  g.fillStyle='#666';F(400,30);g.textAlign='right';g.fillText('Pare. Pense. Aprenda.',W-M,H-109);
+  return k;
+};
+const share=c=>{
+  cur=c;file=null;$('shi').hidden=true;$('sh1').hidden=false;$('sh3').textContent='Copiar texto';
+  $('sh2').href='https://wa.me/?text='+encodeURIComponent(message(c));
+  const k=draw(c);$('shp').src=k.toDataURL('image/png');
+  k.toBlob(b=>{if(b&&cur===c)file=new File([b],'koanzo.png',{type:'image/png'})});
+  $('share').showModal();
+};
+$('sh1').onclick=async()=>{
+  try{if(!file||!navigator.canShare?.({files:[file]}))throw 0;await navigator.share({files:[file]});$('share').close()}
+  catch(e){if(e?.name!=='AbortError'){$('shi').hidden=false;$('sh1').hidden=true}}
+};
+$('sh3').onclick=async()=>{try{await navigator.clipboard.writeText(message(cur));$('sh3').textContent='Texto copiado'}catch{$('sh3').textContent='Não foi possível copiar'}};
+$('shx').onclick=()=>$('share').close();
+$('share').addEventListener('click',e=>{if(e.target===$('share'))$('share').close()});
+// Link compartilhado (#id) abre direto no card; sem temas escolhidos, mostra todos
+const shared=by[location.hash.slice(1)];
+if(shared&&!sel.size)THEMES.forEach((t,i)=>{sel.add(t[0]);$('t'+i).checked=true});
+show(!!shared||load('feed-ok').size>0&&sel.size>0,shared);
+feed.addEventListener('scroll',()=>{if(!feed.hidden&&feed.scrollHeight-feed.scrollTop<feed.clientHeight*5)add(8)},{passive:true});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.closest('[data-id]').dataset.id,c=by[id];
+  if(a==='more'){const i=b.nextElementSibling;i.hidden=!i.hidden;b.setAttribute('aria-expanded',!i.hidden);b.textContent=i.hidden?'Ver resposta':'Esconder'}
+  else if(a==='share')share(c);
+  else if(a==='drop'){S.save.delete(id);store('feed-save',S.save);list();paint()}
+  else{S[a].has(id)?S[a].delete(id):S[a].add(id);store('feed-'+a,S[a]);paint()}
+});
+document.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||feed.hidden||$('saved').open||$('share').open)return;e.preventDefault();feed.scrollBy({top:d*feed.clientHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('open').onclick=()=>{list();$('saved').showModal()};
+$('close').onclick=()=>$('saved').close();
+}).catch(e=>{console.error(e);const p=document.createElement('p');p.style.padding='24px';p.textContent='Não foi possível carregar os cards. Confira a internet e abra a página de novo.';document.body.append(p)});
+</script>
+</body>
+</html>
