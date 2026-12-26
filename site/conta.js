@@ -1,4 +1,4 @@
-// Conta opcional do Koanzo: entrar com Google ou e-mail e levar salvos, curtidos e temas para qualquer aparelho.
+// Conta do Koanzo: entrar com Google ou e-mail e levar salvos, curtidos e temas para qualquer aparelho.
 // O Firebase só é carregado quando a pessoa abre a conta ou já entrou antes.
 const V='https://www.gstatic.com/firebasejs/13.2.0/';
 const CONFIG={apiKey:'AIzaSyBgLXStH1LmHLwePeunKk0QWLTWuOc4ooY',authDomain:'koanzo.firebaseapp.com',projectId:'koanzo',storageBucket:'koanzo.firebasestorage.app',messagingSenderId:'190721769764',appId:'1:190721769764:web:e939bb451a591a82f5b3b1'};
@@ -47,11 +47,13 @@ $('mode').insertAdjacentHTML('beforebegin','<button id="eu" aria-label="Entrar o
 
 const say=t=>$('cmsg').textContent=t||'';
 const ERR={'auth/email-already-in-use':'Esse e-mail já tem conta. Toque em "Já tenho conta".','auth/invalid-credential':'E-mail ou senha não conferem.','auth/wrong-password':'E-mail ou senha não conferem.','auth/user-not-found':'E-mail ou senha não conferem.','auth/invalid-email':'Confira o e-mail.','auth/weak-password':'Use uma senha com pelo menos 8 caracteres.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Libere e tente de novo, ou use seu e-mail.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':'','auth/user-cancelled':'','auth/network-request-failed':'Sem conexão. Tente de novo.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos.','auth/unauthorized-domain':'Este endereço ainda não foi liberado para login.','auth/user-mismatch':'Escolha a mesma conta com que você entrou.','auth/operation-not-allowed':'Esse tipo de login ainda não está ligado.'};
-const fail=e=>{console.error(e);say(e?.code in ERR?ERR[e.code]:'Não deu certo agora. Tente de novo em instantes.')};
+const fail=e=>{console.error(e);if(/network-request-failed|internal-error|unauthorized-domain|operation-not-|web-storage|quota|app-deleted|invalid-api-key/.test(e?.code||''))falhou();say(e?.code in ERR?ERR[e.code]:'Não deu certo agora. Tente de novo em instantes.')};
 const busy=async(b,f)=>{b.disabled=true;say('');try{await f()}catch(e){fail(e)}finally{b.disabled=false}};
 
 let fb,user=null,creating=true,timer,writing=Promise.resolve(),applying=false;
 const ready=new Promise(r=>window.koanzoFeed?r():addEventListener('koanzo-pronto',()=>r(),{once:true}));
+// Avisa o feed quando o login está fora do ar, para ninguém ficar preso do lado de fora
+const falhou=()=>dispatchEvent(new Event('koanzo-login-falhou'));
 const load=()=>fb||(fb=Promise.all(['app','auth','firestore'].map(m=>import(V+`firebase-${m}.js`))).then(([A,U,F])=>{
   const app=A.initializeApp(CONFIG),auth=U.getAuth(app);auth.languageCode='pt-BR';
   const x={A,U,F,auth,db:F.getFirestore(app)};
@@ -65,6 +67,7 @@ const push=async x=>{const d=koanzoFeed.data();await x.F.setDoc(doc(x),{...d,atu
 const apply=d=>{applying=true;try{koanzoFeed.apply(d)}finally{applying=false}};
 const enter=async(x,u)=>{
   user=u;show();if(!u)return;
+  dispatchEvent(new Event('koanzo-entrou'));
   await ready;$('csync').textContent='Sincronizando...';
   const s=await x.F.getDoc(doc(x)),far=s.exists()?s.data():null,here=koanzoFeed.data(),was=mem.get('koanzo-conta'),late=mem.get('koanzo-pendente');
   if(user!==u)return;
@@ -84,7 +87,7 @@ const show=()=>{
   if(user){$('cmail').textContent=user.email||'';$('cdelp').hidden=!user.providerData.some(p=>p.providerId==='password');$('convite')?.remove()}
 };
 const swap=c=>{creating=c;$('ctit').textContent=c?'Crie sua conta':'Que bom te ver de novo';$('csub').hidden=!c;$('cok').textContent=c?'Criar conta':'Entrar';$('cp').autocomplete=c?'new-password':'current-password';c?$('cp').minLength=8:$('cp').removeAttribute('minlength');$('cswap').textContent=c?'Já tenho conta':'Criar uma conta';$('cforgot').hidden=c;$('clegal').hidden=!c;say('')};
-const open=()=>{say('');$('saved').open&&$('saved').close();$('conta').showModal();$('cgoogle').disabled=true;load().then(()=>$('cgoogle').disabled=false,e=>{console.error(e);say('Não foi possível abrir o login. Confira a internet ou o bloqueador de anúncios.')})};
+const open=()=>{say('');$('saved').open&&$('saved').close();$('conta').showModal();$('cgoogle').disabled=true;load().then(()=>$('cgoogle').disabled=false,e=>{console.error(e);falhou();say('Não foi possível abrir o login. Confira a internet ou o bloqueador de anúncios.')})};
 const done=(method,novo)=>{count(novo?'sign_up':'login',{method});$('cform').reset();say(novo?'Conta criada. Mandamos um e-mail para você confirmar o endereço.':'')};
 
 $('eu').onclick=open;$('cx').onclick=()=>$('conta').close();
@@ -111,3 +114,8 @@ document.addEventListener('click',e=>{
     const c=$('convite'),[go,no]=c.querySelectorAll('button');go.onclick=()=>{c.remove();swap(true);open()};no.onclick=()=>c.remove();count('convite_conta');setTimeout(()=>c.remove(),12000)});
 });
 if(mem.get('koanzo-conta'))load().catch(console.error);
+// O Google recusa login no navegador de dentro do Instagram e do TikTok: ali, só e-mail e senha
+if(/Instagram|FBAN|FBAV|TikTok|musical_ly|BytedanceWebview|; wv\)/.test(navigator.userAgent)){
+  $('cgoogle').hidden=true;$('cgoogle').style.display='none';
+  $('cgoogle').nextElementSibling.textContent='Para entrar com o Google, abra koanzo.com.br no Safari ou no Chrome. Aqui, use seu e-mail:';
+}

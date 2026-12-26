@@ -63,6 +63,8 @@ article{min-height:100%;max-width:640px;margin:auto;padding:8px 24px 10px;displa
 #cols button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 #list .act{border:0;padding:0;align-items:center;gap:14px!important}
 #list select{flex:0 1 auto;min-height:44px;padding:0;border:0;background:var(--bg);color:var(--dim);font:500 16px/1 Figtree,system-ui,sans-serif}
+.porta{margin:22px 0 0;max-width:30em}
+.entra{align-self:flex-start;min-height:52px;margin-top:20px;padding:0 24px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:17px}
 .chute{display:grid;gap:10px;width:100%;margin-top:22px}
 .chute button{min-height:54px;padding:10px 18px;border:1px solid var(--ink);border-radius:8px;color:var(--ink);font-size:18px;line-height:1.25;text-align:left}
 .chute button:active{background:var(--ink);color:var(--bg)}
@@ -264,11 +266,22 @@ const novoDia=()=>{
   const q=ordem(livres.filter(c=>open(c)&&c.id!==o?.id).map(c=>c.id))[0]||null,ids=[];
   for(const t of ordem(THEMES.map(t=>t[0]).filter(t=>t!=='Medicina'))){
     const i=ordem(livres.filter(c=>c.c===t&&!c.p).map(c=>c.id))[0];if(i)ids.push(i);if(ids.length===(q?4:5))break}
-  H={dia,ids,q,n:0,o,h};guarda();
+  H={dia,ids,q,n:0,o,h,d:(H?.d||0)+1};guarda();
 };
 novoDia();
 const preso=i=>i===H.o?.id||i===H.q&&!(i in chutes);
 const guardado=c=>`<p class="cat">${esc(c.c)}</p><p class="big${c.p[0].length>70?' long':''}">${esc(c.p[0])}</p><p class="res" style="margin:22px 0 4px">Palpite guardado: “${esc(c.p[1][H.g])}”.</p><p style="margin:0">A resposta abre amanhã, logo na chegada.</p>`;
+// Depois dos cinco de hoje, o feed pede conta. Ficam livres os cinco, a resposta do palpite e o card recebido por link.
+// DIAS_LIVRES = quantos dias de uso a pessoa tem antes de a conta ser pedida (0 = desde o primeiro)
+const DIAS_LIVRES=0;
+let entrou=false,livre=false,trava=false;
+const logado=()=>{try{return entrou||!!localStorage.getItem('koanzo-conta')}catch{return true}};
+const trancado=()=>!livre&&!logado()&&navigator.onLine!==false&&(H.d||1)>DIAS_LIVRES;
+const fim=()=>`<article class="pause fim"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">Por hoje é isso.</p><p class="by">${adeus()}</p>${trava?'<p class="porta">Quer ler mais agora? Entre na sua conta. É grátis, e seus salvos vão com você para qualquer aparelho.</p><button class="entra" data-a="entrar">Entrar ou criar conta</button>':'<button class="more" data-a="segue">Quero ler mais um pouco</button>'}</article>`;
+// Abre o feed para quem entrou, ou para todos se o login estiver fora do ar
+const abrir=()=>{if(!trava)return;trava=false;const f=feed.querySelector('.fim');if(f){f.insertAdjacentHTML('afterend',fim());olho.observe(f.nextElementSibling);f.remove()}add(8)};
+addEventListener('koanzo-entrou',()=>{entrou=true;if(!trava)return;abrir();setTimeout(()=>{$('conta')?.close();feed.querySelector('[data-a=segue]')?.click()},1500)});
+addEventListener('koanzo-login-falhou',()=>{livre=true;abrir()});
 const adeus=()=>`Amanhã tem mais cinco${Number.isInteger(H.g)?', e a resposta do seu palpite':''}.`;
 const hoje=()=>{
   let h='';const o=H.o&&by[H.o.id];
@@ -282,8 +295,8 @@ const hoje=()=>{
       let a=q?guess(c):html(c);if(q&&Number.isInteger(H.g))a=a.replace(/(<div class="txt"[^>]*>)[\s\S]*<\/div><\/div>(<div class="act">)/,(m,x,y)=>x+guardado(c)+'</div>'+y);
       if(q)a=a.replace('Qual é o seu palpite?','Dê o seu palpite hoje. A resposta abre amanhã.');
       h+=a.replace('<article ',`<article class="dia" data-k="${k+1}" `).replace('<p class="cat">',`<p class="res">Hoje, ${k+1} de ${l.length}</p><p class="cat">`)});
-    h+=`<article class="pause fim"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">Por hoje é isso.</p><p class="by">${adeus()}</p><button class="more" data-a="segue">Quero ler mais um pouco</button></article>`;
-  }
+    h+=fim();
+  }else if(trava)h+=fim();
   feed.insertAdjacentHTML('beforeend',h);feed.querySelectorAll('.dia,.fim').forEach(a=>olho.observe(a));
 };
 const olho=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const a=e.target;olho.unobserve(a);
@@ -322,7 +335,7 @@ const lights=on=>{
 $('lamp').onclick=()=>skip&&skip();
 $('mode').onclick=()=>{if(skip)return;const on=dark();calm.matches?setMode(on?'light':'dark'):lights(on)};
 night.addEventListener('change',face);face();
-const show=(f,first)=>{$('pick').hidden=$('tag').hidden=f;feed.hidden=$('nav').hidden=!f;if(f){feed.innerHTML='';last='';count=0;if(first)add(1,first);hoje();add(8);feed.scrollTop=0;feed.focus({preventScroll:true})}else $('go').disabled=!sel.size};
+const show=(f,first)=>{$('pick').hidden=$('tag').hidden=f;feed.hidden=$('nav').hidden=!f;if(f){feed.innerHTML='';last='';count=0;trava=trancado();if(first)add(1,first);hoje();if(!trava)add(8);feed.scrollTop=0;feed.focus({preventScroll:true})}else $('go').disabled=!sel.size};
 $('themes').addEventListener('change',e=>{e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);store('feed-temas',sel);$('go').disabled=!sel.size});
 $('themes').addEventListener('submit',e=>{e.preventDefault();if(sel.size){store('feed-ok',['1']);show(true)}});
 $('topics').onclick=()=>show(false);
@@ -374,7 +387,7 @@ if(location.hash||location.search)history.replaceState(null,'',location.pathname
 if(veio){if(shared)addEventListener('load',()=>setTimeout(()=>window.koanzoMedir?.send('chegou_por_card',{card_id:shared.id})))}
 if(shared&&!sel.size)THEMES.forEach((t,i)=>{sel.add(t[0]);$('t'+i).checked=true});
 show(!!shared||load('feed-ok').size>0&&sel.size>0,shared);
-feed.addEventListener('scroll',()=>{if(!feed.hidden&&feed.scrollHeight-feed.scrollTop<feed.clientHeight*5)add(8)},{passive:true});
+feed.addEventListener('scroll',()=>{if(!trava&&!feed.hidden&&feed.scrollHeight-feed.scrollTop<feed.clientHeight*5)add(8)},{passive:true});
 const slide=(car,d)=>car.scrollTo({left:(Math.round(car.scrollLeft/car.clientWidth)+d)*car.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 feed.addEventListener('scroll',e=>{
   const car=e.target;if(!car.classList.contains('car'))return;
@@ -387,6 +400,7 @@ feed.addEventListener('scroll',e=>{
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.closest('[data-id]')?.dataset.id,c=by[id];
+  if(a==='entrar'){window.koanzoMedir?.send('porta_entrar');return $('eu')?$('eu').click():(livre=true,abrir())}
   if(a==='segue')return feed.scrollBy({top:feed.clientHeight,behavior:calm.matches?'auto':'smooth'});
   if(a==='more'){const i=b.nextElementSibling;i.hidden=!i.hidden;b.setAttribute('aria-expanded',!i.hidden);b.textContent=i.hidden?b.dataset.l:'Esconder'}
   else if(a==='prev'||a==='next')slide(b.closest('article').querySelector('.car'),a==='next'?1:-1);
