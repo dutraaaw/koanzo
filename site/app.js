@@ -2,7 +2,7 @@
 {
 const BASE=new URL('.',document.currentScript.src).href,root=document.documentElement,ua=navigator.userAgent;
 const count=(n,d)=>window.koanzoMedir?.send(n,d);
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register(BASE+'sw.js').catch(console.error));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register(BASE+'sw.js',{updateViaCache:'none'}).catch(console.error));
 
 // A barra do celular acompanha o modo claro ou escuro
 const bar=document.createElement('meta');bar.name='theme-color';document.head.append(bar);
