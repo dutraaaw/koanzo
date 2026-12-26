@@ -35,29 +35,36 @@ def gravar_cards(cards):
 
 
 def gemini(pedido):
-    corpo = json.dumps({"contents": [{"parts": [{"text": pedido}]}],
-                        "generationConfig": {"responseMimeType": "application/json"}}).encode()
-    erro = None
+    erro, rapido = None, {"thinkingConfig": {"thinkingLevel": "LOW"}}
     for modelo in MODELOS:
         for tentativa in range(3):
+            corpo = json.dumps({"contents": [{"parts": [{"text": pedido}]}],
+                                "generationConfig": {"responseMimeType": "application/json", **rapido}}).encode()
             req = urllib.request.Request(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent", corpo,
-                {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+                {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"].strip()})
+            inicio = time.time()
             try:
-                with urllib.request.urlopen(req, timeout=180) as r:
+                with urllib.request.urlopen(req, timeout=100) as r:
                     partes = json.load(r)["candidates"][0]["content"]["parts"]
+                resposta = json.loads("".join(p.get("text", "") for p in partes if not p.get("thought")))
+                print(f"{modelo} respondeu em {time.time() - inicio:.0f}s")
                 time.sleep(8)  # respeita o limite por minuto do plano gratuito
-                return json.loads("".join(p.get("text", "") for p in partes if not p.get("thought")))
+                return resposta
             except urllib.error.HTTPError as e:
                 erro = f"{modelo}: HTTP {e.code} {e.read().decode(errors='replace')[:300]}"
                 print(erro)
-                if e.code not in (429, 500, 503):
+                if e.code == 400 and rapido:
+                    rapido = {}  # modelo sem ajuste de raciocínio: tenta sem ele
+                elif e.code in (429, 500, 503):
+                    time.sleep(20)
+                else:
                     break  # tenta o próximo modelo
-                time.sleep(30)
             except (KeyError, IndexError, ValueError, OSError) as e:
-                erro = f"{modelo}: {e!r}"
+                erro = f"{modelo}: {e!r} após {time.time() - inicio:.0f}s"
                 print(erro)
-                time.sleep(10)
+                if isinstance(e, OSError):
+                    break  # sem resposta: tenta o próximo modelo
     raise RuntimeError(f"O Gemini não respondeu. Último erro: {erro}")
 
 
@@ -107,6 +114,7 @@ Use o título exato do artigo. Evite os óbvios e estes, já usados: {json.dumps
 Evite também os assuntos destes textos: {json.dumps(titulos[-200:], ensure_ascii=False)}
 Responda só com JSON: um objeto em que cada chave é o tema e o valor é a lista de títulos.""")
     for tema, (n, _) in COM_FONTE.items():
+        print("Tema:", tema)
         artigos = []
         for t in ideias.get(tema, []):
             art = wikipedia(str(t))

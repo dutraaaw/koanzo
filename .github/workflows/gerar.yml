@@ -25,7 +25,7 @@ jobs:
             echo "::error::Falta o secret GEMINI_API_KEY (Settings > Secrets and variables > Actions)."
             exit 1
           fi
-          python3 feed.py gerar
+          python3 -u feed.py gerar
       - name: Abrir a issue de revisão
         env:
           GH_TOKEN: ${{ github.token }}
