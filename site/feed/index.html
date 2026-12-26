@@ -142,10 +142,10 @@ li p{margin:0 0 8px}li p:first-child{font-weight:600}
 </style>
 <dialog id="share" aria-labelledby="sht"><div>
 <div class="top"><h2 id="sht">Compartilhar</h2><button id="shx">Fechar</button></div>
-<div id="shi" hidden><img id="shp" alt="Imagem do card"><p>Toque e segure a imagem para salvar ou enviar.</p></div>
-<button class="row" id="sh1">Enviar como imagem</button>
+<div id="shi"><img id="shp" alt="Imagem do card"><p>Baixe a imagem e envie com o texto, que já leva o link.</p></div>
+<a class="row" id="sh1" download="koanzo.png">Baixar imagem</a>
 <a class="row" id="sh2" target="_blank" rel="noopener">Enviar texto no WhatsApp</a>
-<button class="row" id="sh3">Copiar texto</button>
+<button class="row" id="sh3">Copiar texto e link</button>
 </div></dialog>
 
 <script>
@@ -223,10 +223,10 @@ const show=(f,first)=>{$('pick').hidden=$('tag').hidden=f;feed.hidden=$('nav').h
 $('themes').addEventListener('change',e=>{e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);store('feed-temas',sel);$('go').disabled=!sel.size});
 $('themes').addEventListener('submit',e=>{e.preventDefault();if(sel.size){store('feed-ok',['1']);show(true)}});
 $('topics').onclick=()=>show(false);
-// Compartilhar: a imagem é desenhada ao abrir o painel, para o envio partir direto do toque
-let cur,file;
-const site=()=>location.protocol==='https:'&&!/claude/.test(location.hostname)?location.origin+location.pathname:'';
-const message=c=>[c.t+(c.by?'\n'+c.by:''),c.x,'Koanzo'+(site()?': '+site()+'#'+c.id:'')].filter(Boolean).join('\n\n');
+// Compartilhar
+let cur;
+const site=()=>/(^|\.)koanzo\.com\.br$|\.github\.io$/.test(location.hostname)?location.origin+location.pathname:'';
+const message=c=>[c.t+(c.by?'\n'+c.by:''),'Vi no Koanzo: histórias curtas para parar, pensar e aprender algo novo todo dia. Conheça:\n'+(site()?site()+'#'+c.id:'https://koanzo.com.br')].join('\n\n');
 const KOALA=[['G','M313 381a72 72 0 1 0 144 0a72 72 0 1 0 -144 0zM567 381a72 72 0 1 0 144 0a72 72 0 1 0 -144 0z'],['D','M347 383a38 38 0 1 0 76 0a38 38 0 1 0 -76 0zM601 383a38 38 0 1 0 76 0a38 38 0 1 0 -76 0z'],['G','M377 475A135 141 0 0 1 647 475A135 112 0 0 1 377 475z'],['D','M512 461C532 461 539 490 539 514C539 532 529 539 512 539C495 539 485 532 485 514C485 490 492 461 512 461z']],GLASSES='M401 459a43 43 0 1 0 86 0a43 43 0 1 0 -86 0zM537 459a43 43 0 1 0 86 0a43 43 0 1 0 -86 0zM486 451Q512 433 538 451M381 457H401M623 457H643';
 const koala=(g,x,y,w)=>{g.save();g.translate(x,y);g.scale(w/398,w/398);g.translate(-313,-309);for(const [c,d] of KOALA){g.fillStyle=c==='G'?'#00a76c':'#14432c';g.fill(new Path2D(d))}g.strokeStyle='#14432c';g.lineWidth=10;g.stroke(new Path2D(GLASSES));g.restore()};
 const draw=c=>{
@@ -244,21 +244,19 @@ const draw=c=>{
   g.fillStyle='#006b45';F(400,38*f);if(X.length)y+=34*f;for(const p of X){for(const l of p){g.fillText(l,M,y);y+=54*f}y+=22*f}
   g.fillStyle='#dbe7e0';g.fillRect(M,H-160,W-2*M,2);
   g.fillStyle='#006b45';F(600,44);F(600,60);g.fillText('Koanzo',M+148,H-128);koala(g,M,H-140,124);
-  g.fillStyle='#457962';F(400,30);g.textAlign='right';g.fillText('Pare. Pense. Aprenda.',W-M,H-109);
+  g.fillStyle='#457962';F(400,30);g.textAlign='right';g.fillText('Pare. Pense. Aprenda.',W-M,H-132);g.fillStyle='#006b45';F(500,34);g.fillText('koanzo.com.br',W-M,H-92);
   return k;
 };
-const share=c=>{
-  cur=c;file=null;$('shi').hidden=true;$('sh1').hidden=false;$('sh3').textContent='Copiar texto';
-  $('sh2').href='https://wa.me/?text='+encodeURIComponent(message(c));
-  const k=draw(c);$('shp').src=k.toDataURL('image/png');
-  k.toBlob(b=>{if(b&&cur===c)file=new File([b],'koanzo.png',{type:'image/png'})});
-  $('share').showModal();
+const png=k=>{const u=k.toDataURL('image/png'),d=atob(u.split(',')[1]),n=new Uint8Array(d.length);for(let i=0;i<d.length;i++)n[i]=d.charCodeAt(i);return [u,new File([n],'koanzo.png',{type:'image/png'})]};
+// No celular abre direto o menu do aparelho, com imagem e legenda; onde isso não existe, mostra o painel
+const panel=c=>{$('sh3').textContent='Copiar texto e link';$('sh2').href='https://wa.me/?text='+encodeURIComponent(message(c));if(!$('share').open)$('share').showModal()};
+const share=async c=>{
+  cur=c;const [u,f]=png(draw(c));$('shp').src=$('sh1').href=u;
+  if(!navigator.canShare?.({files:[f]}))return panel(c);
+  try{await navigator.share({files:[f],text:message(c)});window.koanzoMedir?.send('share',{method:'imagem',content_type:'card',item_id:c.id})}
+  catch(e){if(e?.name!=='AbortError')panel(c)}
 };
-$('sh1').onclick=async()=>{
-  try{if(!file||!navigator.canShare?.({files:[file]}))throw 0;await navigator.share({files:[file]});$('share').close()}
-  catch(e){if(e?.name!=='AbortError'){$('shi').hidden=false;$('sh1').hidden=true}}
-};
-$('sh3').onclick=async()=>{try{await navigator.clipboard.writeText(message(cur));$('sh3').textContent='Texto copiado'}catch{$('sh3').textContent='Não foi possível copiar'}};
+$('sh3').onclick=async()=>{try{await navigator.clipboard.writeText(message(cur));$('sh3').textContent='Texto e link copiados'}catch{$('sh3').textContent='Não foi possível copiar'}};
 $('shx').onclick=()=>$('share').close();
 $('share').addEventListener('click',e=>{if(e.target===$('share'))$('share').close()});
 // Link compartilhado (#id) abre direto no card; sem temas escolhidos, mostra todos

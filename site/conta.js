@@ -22,7 +22,7 @@ document.body.insertAdjacentHTML('beforeend',`<style>
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #conta .red{color:#ff9d94;border-color:#ff9d94}}:root[data-theme=dark] #conta .red{color:#ff9d94;border-color:#ff9d94}
 #cmsg{min-height:22px;margin:12px 0 0!important;color:var(--ink)!important}
 #cmail{overflow-wrap:anywhere;color:var(--ink)!important}
-#convite{position:fixed;left:50%;bottom:84px;z-index:6;transform:translateX(-50%);width:min(560px,calc(100% - 32px));display:flex;align-items:center;gap:6px 16px;padding:12px 10px 12px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:16px;line-height:1.35}
+#convite{position:fixed;left:50%;top:62px;z-index:6;transform:translateX(-50%);width:min(560px,calc(100% - 32px));display:flex;align-items:center;gap:6px 16px;padding:12px 10px 12px 18px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:16px;line-height:1.35}
 #convite p{flex:1;margin:0}#convite button{color:inherit;flex:none;min-width:44px}#convite .go2{text-decoration:underline;text-underline-offset:4px}
 </style>
 <dialog id="conta" aria-labelledby="ctit"><div>
@@ -107,7 +107,7 @@ $('cdelf').onsubmit=e=>{e.preventDefault();busy($('cdelok'),async()=>{const x=aw
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a=save]');if(!b||user||mem.get('koanzo-conta')||mem.get('koanzo-convite')||$('conta').open)return;
   setTimeout(()=>{if(b.getAttribute('aria-pressed')!=='true'||$('convite'))return;mem.set('koanzo-convite','1');
-    document.body.insertAdjacentHTML('beforeend','<div id="convite" role="status"><p>Salvo neste aparelho. Crie uma conta para não perder.</p><button class="go2">Criar conta</button><button aria-label="Dispensar">✕</button></div>');
-    const c=$('convite'),[go,no]=c.querySelectorAll('button');go.onclick=()=>{c.remove();swap(true);open()};no.onclick=()=>c.remove();count('convite_conta')});
+    document.body.insertAdjacentHTML('beforeend','<div id="convite" role="status"><p>Salvo! Com uma conta, você não perde.</p><button class="go2">Criar conta</button><button aria-label="Dispensar">✕</button></div>');
+    const c=$('convite'),[go,no]=c.querySelectorAll('button');go.onclick=()=>{c.remove();swap(true);open()};no.onclick=()=>c.remove();count('convite_conta');setTimeout(()=>c.remove(),12000)});
 });
 if(mem.get('koanzo-conta'))load().catch(console.error);

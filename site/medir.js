@@ -53,7 +53,7 @@ if(feed){
     const a=b.dataset.a,id=b.closest('[data-id]')?.dataset.id;
     if(a==='like'||a==='save')setTimeout(()=>{if(b.getAttribute('aria-pressed')==='true')send(a==='like'?'curtir':'salvar',{card_id:id})}); // espera o feed marcar o botão
     else if(a==='share'){last=id;send('abrir_compartilhar',{card_id:id})}
-    else if(b.id==='sh1'||b.id==='sh2'||b.id==='sh3')send('share',{method:{sh1:'imagem',sh2:'whatsapp',sh3:'copiar'}[b.id],content_type:'card',item_id:last});
+    else if(b.id==='sh1'||b.id==='sh2'||b.id==='sh3')send('share',{method:{sh1:'baixar',sh2:'whatsapp',sh3:'copiar'}[b.id],content_type:'card',item_id:last});
   });
   document.getElementById('themes')?.addEventListener('submit',e=>{for(const i of e.target.querySelectorAll('input:checked'))send('tema_escolhido',{tema:i.value})});
 }else document.getElementById('other')?.addEventListener('click',()=>send('conta_outra'));
