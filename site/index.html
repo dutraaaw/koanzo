@@ -91,7 +91,7 @@ header a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 .end .koala{width:min(300px,62vw);margin-bottom:36px}
 .end .in{padding-block:clamp(64px,10vw,128px) 28px}
 .end h2{font-size:clamp(36px,7.4vw,84px);line-height:1.04}
-.end .go{margin-top:36px;}
+.end .btns button{color:#eaf6ef}
 .end footer{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;margin-top:clamp(64px,10vw,128px);color:#a9cdb9;font-size:15px}
 </style>
 <section class="two"><div class="in">
@@ -102,7 +102,7 @@ header a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 <section class="end"><div class="in">
 <svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg>
 <h2>Sem pressa.<br>Um card de cada vez.</h2>
-<a class="go" href="feed/">Começar</a>
+<div class="btns"><a class="go" href="feed/">Começar</a><button data-app>Colocar na tela inicial</button></div>
 <footer><span>Koanzo. Pare. Pense. Aprenda.</span><a href="privacidade/">Privacidade</a></footer>
 </div></section>
 </main>
@@ -119,5 +119,6 @@ $('other').onclick=()=>{const [id,c,t]=HOOKS[n=(n+1)%HOOKS.length];$('cat').text
 }
 </script>
 <script src="medir.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

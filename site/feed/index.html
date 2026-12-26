@@ -186,7 +186,7 @@ const carousel=c=>{const S=slides(c),n=S.length;return `<article data-id="${esc(
 // Pausa a cada 10 cards
 const PAUSES=['Qual desses você vai contar para alguém hoje?','O que você leu aqui que ainda não sabia ontem?','Algum desses cards mudou o jeito como você vê alguma coisa?','Se fosse para guardar só um, qual seria?','Respire fundo. Do que você ainda se lembra?','Que pergunta ficou na sua cabeça?'];
 let count=0,turn=Math.random()*PAUSES.length|0;
-const pause=()=>count%20?`<article class="pause"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="cat">Pausa</p><p class="big">${PAUSES[turn++%PAUSES.length]}</p><p class="by">Continue quando quiser.</p></article>`:`<article class="pause fav"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">De qual você mais gostou?</p><p class="by">Compartilhe com alguém!</p><ul></ul></article>`;
+const pause=()=>count%20?`<article class="pause"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="cat">Pausa</p><p class="big">${PAUSES[turn++%PAUSES.length]}</p><p class="by">Continue quando quiser.</p><button class="more" data-app>Colocar na tela inicial</button></article>`:`<article class="pause fav"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">De qual você mais gostou?</p><p class="by">Compartilhe com alguém!</p><ul></ul></article>`;
 // A cada 20 cards, sugere compartilhar: primeiro os salvos e curtidos desse trecho; sem nenhum, os últimos vistos
 const favs=()=>{for(const p of feed.querySelectorAll('.fav')){
   const ids=[];for(let x=p.previousElementSibling;x&&ids.length<20;x=x.previousElementSibling)if(x.dataset.id&&!ids.includes(x.dataset.id))ids.push(x.dataset.id);
@@ -297,6 +297,7 @@ $('close').onclick=()=>$('saved').close();
 }).catch(e=>{console.error(e);const p=document.createElement('p');p.style.padding='24px';p.textContent='Não foi possível carregar os cards. Confira a internet e abra a página de novo.';document.body.append(p)});
 </script>
 <script src="../medir.js"></script>
+<script src="../app.js"></script>
 <script type="module" src="../conta.js"></script>
 </body>
 </html>
