@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-sem-aviso>
+<head>
+<meta charset="utf-8">
+<title>Privacidade no Koanzo</title>
+<meta name="description" content="O que o Koanzo guarda, por que guarda e como mudar sua escolha.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Outfit:wght@500;600&display=swap">
+<link rel="icon" href="../icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icone-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>try{const m=localStorage.getItem("koanzo-modo");if(m)document.documentElement.dataset.theme=m}catch{}</script>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#006b45;--dim:#457962;--line:#d5e8de;--on:#00875a;--g:#00a76c;--d:#14432c}
+@media (prefers-color-scheme:dark){:root{--bg:#0c2418;--ink:#6fe0b1;--dim:#6fa88d;--line:#1d4231;--on:#b6f7da;--g:#00a76c;--d:#0c2418}}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#006b45;--dim:#457962;--line:#d5e8de;--on:#00875a;--g:#00a76c;--d:#14432c}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c2418;--ink:#6fe0b1;--dim:#6fa88d;--line:#1d4231;--on:#b6f7da;--g:#00a76c;--d:#0c2418}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding:0 24px}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(28px,4.6vw,46px);line-height:1.1;font-weight:500;font-family:Outfit,Figtree,system-ui,sans-serif;text-wrap:balance}
+.dim{color:var(--dim)}
+a{color:inherit;text-underline-offset:4px}
+.go{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:6px;background:var(--g);color:#06261a;font-weight:600;text-decoration:none}
+:focus-visible{outline:2px solid var(--on);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="koala" viewBox="313 309 398 278"><path fill="var(--g)" d="M313 381a72 72 0 1 0 144 0a72 72 0 1 0 -144 0zM567 381a72 72 0 1 0 144 0a72 72 0 1 0 -144 0z"/><path fill="var(--d)" d="M347 383a38 38 0 1 0 76 0a38 38 0 1 0 -76 0zM601 383a38 38 0 1 0 76 0a38 38 0 1 0 -76 0z"/><path fill="var(--g)" d="M377 475A135 141 0 0 1 647 475A135 112 0 0 1 377 475z"/><path fill="var(--d)" d="M512 461C532 461 539 490 539 514C539 532 529 539 512 539C495 539 485 532 485 514C485 490 492 461 512 461z"/><path fill="none" stroke="var(--d)" stroke-width="10" d="M401 459a43 43 0 1 0 86 0a43 43 0 1 0 -86 0zM537 459a43 43 0 1 0 86 0a43 43 0 1 0 -86 0zM486 451Q512 433 538 451M381 457H401M623 457H643"/></symbol></svg>
+<style>
+main{max-width:680px;margin:auto;padding:20px 24px 80px}
+.home{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:600 22px/1 Outfit,Figtree,system-ui,sans-serif;text-decoration:none}
+.koala{display:block;width:38px;height:auto}
+h1{font:500 clamp(32px,6vw,48px)/1.08 Outfit,Figtree,system-ui,sans-serif;margin:44px 0 12px}
+h2{font-size:24px;margin:40px 0 8px}
+main p,main li{margin:0 0 10px}ul{padding-left:20px;margin:0}
+.box{border:1px solid var(--line);border-radius:8px;padding:20px;margin-top:28px}
+.box div{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.box button{min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);font:500 16px/1 Figtree,system-ui,sans-serif;cursor:pointer}
+.box button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<main>
+<a class="home" href="../"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg>Koanzo</a>
+<h1>Privacidade no Koanzo</h1>
+<p>Dá para usar o Koanzo inteiro sem conta e sem ser medido. As estatísticas só ligam se você disser que pode.</p>
+<div class="box"><p id="now" role="status"></p><div><button id="n">Não quero ser contado</button><button id="s">Pode contar</button></div></div>
+<h2>O que fica só no seu aparelho</h2>
+<p>Os temas que você escolheu, seus cards salvos e curtidos, o modo claro ou escuro e a sua resposta sobre as estatísticas. Isso fica no navegador e some se você limpar os dados do site.</p>
+<h2>O que é contado, se você permitir</h2>
+<ul>
+<li>páginas abertas, tempo de uso e se você voltou outro dia;</li>
+<li>cards vistos, carrosséis lidos até o fim e temas escolhidos;</li>
+<li>quando um card é salvo, curtido ou compartilhado;</li>
+<li>tipo de aparelho e navegador e cidade aproximada.</li>
+</ul>
+<p>Para saber que duas visitas vieram do mesmo aparelho, um código aleatório é guardado em um cookie. Não pedimos nome nem e-mail, e não sabemos com quem você compartilhou.</p>
+<h2>Quem processa esses dados</h2>
+<p>Usamos o Google Analytics, com os recursos de anúncios desligados. O Google recebe o endereço IP quando o navegador se conecta, usa para estimar a localização e informa que não o registra nem armazena no Analytics. Os dados podem ser processados fora do Brasil. As letras do site vêm do Google Fonts, que também recebe a conexão do navegador.</p>
+<h2>Para que serve</h2>
+<p>Para descobrir quais histórias valem a pena, o que está confuso e se as pessoas voltam. Não vendemos dados nem mostramos anúncios.</p>
+<h2>Seus direitos</h2>
+<p>Você pode mudar de ideia nesta página quando quiser. Ao recusar, a medição para e os cookies dela são apagados do seu navegador. A LGPD também garante o direito de perguntar sobre seus dados e pedir que sejam excluídos. Fale com a gente <a href="https://github.com/dutraaaw/koanzo/issues">por aqui</a>, sem incluir dados pessoais, porque o espaço é público.</p>
+<p class="dim">Atualizado em 26 de dezembro de 2026.</p>
+</main>
+<script src="../medir.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),paint=()=>{const v=koanzoMedir.get();$('now').textContent=v==='sim'?'Sua escolha: pode contar.':v==='nao'?'Sua escolha: não ser contado.':'Você ainda não escolheu. Por enquanto, nada é contado.';$('s').setAttribute('aria-pressed',v==='sim');$('n').setAttribute('aria-pressed',v==='nao')};
+$('s').onclick=()=>koanzoMedir.choose('sim');$('n').onclick=()=>koanzoMedir.choose('nao');addEventListener('medir',paint);paint();
+}
+</script>
+</body>
+</html>

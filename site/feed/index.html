@@ -87,6 +87,7 @@ header div{display:flex;gap:24px}
 <p>Escolha um ou mais temas. De vez em quando vem uma surpresa de outro.</p>
 <div id="opts"></div>
 <button id="go">Começar</button>
+<a class="priv" href="../privacidade/">Privacidade</a>
 </form></section>
 
 <style>
@@ -96,6 +97,7 @@ h1{margin-right:auto}
 #mode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tag{display:block;margin:0 0 6px}
 #go{position:sticky;bottom:12px;box-shadow:0 0 0 12px var(--bg)}
+.priv{align-self:center;margin-top:22px;padding:10px;color:var(--dim);font-size:15px}
 #go:disabled{opacity:1;background:var(--line);color:var(--dim)}
 #lamp{position:fixed;inset:0;z-index:9;overflow:hidden;background:#0c2418;--g:#00a76c;--d:#14432c;opacity:0;transition:opacity .16s}
 #lamp.in{opacity:1}#lamp.out{opacity:0;transition-duration:.3s}
@@ -286,5 +288,6 @@ $('open').onclick=()=>{list();$('saved').showModal()};
 $('close').onclick=()=>$('saved').close();
 }).catch(e=>{console.error(e);const p=document.createElement('p');p.style.padding='24px';p.textContent='Não foi possível carregar os cards. Confira a internet e abra a página de novo.';document.body.append(p)});
 </script>
+<script src="../medir.js"></script>
 </body>
 </html>

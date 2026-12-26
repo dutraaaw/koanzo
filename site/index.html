@@ -103,7 +103,7 @@ header a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 <svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg>
 <h2>Sem pressa.<br>Um card de cada vez.</h2>
 <a class="go" href="feed/">Começar</a>
-<footer><span>Koanzo. Pare. Pense. Aprenda.</span><span>Versão de teste, gratuita e sem cadastro.</span></footer>
+<footer><span>Koanzo. Pare. Pense. Aprenda.</span><span>Versão de teste, gratuita e sem cadastro. <a href="privacidade/">Privacidade</a></span></footer>
 </div></section>
 </main>
 <script>
@@ -118,5 +118,6 @@ $('list').innerHTML=THEMES.map(t=>`<li><b>${t[0]}</b><span class="dim">${t[1]}</
 $('other').onclick=()=>{const [id,c,t]=HOOKS[n=(n+1)%HOOKS.length];$('cat').textContent=c;$('hook').textContent=t;$('read').href=FEED+'#'+id};
 }
 </script>
+<script src="medir.js"></script>
 </body>
 </html>

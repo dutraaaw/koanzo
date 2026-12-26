@@ -23,6 +23,10 @@ Um feed de rolagem infinita. Toda segunda, o Gemini escreve até 20 rascunhos, e
 
 A IA recebe o texto de um artigo da Wikipédia e só pode usar o que está nele. Ela precisa copiar a frase que comprova o título, e o robô descarta o card se essa frase não existir no artigo. Isso reduz os erros, mas não elimina: a Wikipédia também erra, e a revisão continua sendo sua, principalmente em Medicina.
 
+## Estatísticas
+
+`site/medir.js` usa o Google Analytics do projeto Firebase `koanzo` e só carrega depois que a pessoa aceita. Ao contar algo novo, atualize também `site/privacidade/index.html`.
+
 ## Mudar alguma coisa
 
 - Quantidade e assuntos: o começo de `feed.py`.
