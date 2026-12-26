@@ -51,6 +51,18 @@ article{min-height:100%;max-width:640px;margin:auto;padding:8px 24px 10px;displa
 .send svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:400px){.act{gap:20px!important}}
 @media(max-width:350px){.send{white-space:normal;text-align:right;line-height:1.2}.send svg{display:none}}
+.pega ul{width:100%;margin-top:20px}
+.pega li{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 0}
+.pega li span{line-height:1.35}.pega li button{flex:none;min-width:56px;text-align:right;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.pega li button[aria-pressed=true]{color:var(--on);text-decoration:none;font-weight:600}
+#praque{position:fixed;left:50%;top:62px;z-index:6;transform:translateX(-50%);width:min(560px,calc(100% - 32px));padding:12px 16px 14px;border-radius:10px;background:var(--ink);color:var(--bg)}
+#praque p{margin:0;font-weight:500}#praque div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#praque button{min-height:44px;padding:0 10px;border:1px solid currentColor;border-radius:8px;color:inherit}
+#cols{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+#cols button{min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+#cols button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#list .act{border:0;padding:0;align-items:center;gap:14px!important}
+#list select{flex:0 1 auto;min-height:44px;padding:0;border:0;background:var(--bg);color:var(--dim);font:500 16px/1 Figtree,system-ui,sans-serif}
 .chute{display:grid;gap:10px;width:100%;margin-top:22px}
 .chute button{min-height:54px;padding:10px 18px;border:1px solid var(--ink);border-radius:8px;color:var(--ink);font-size:18px;line-height:1.25;text-align:left}
 .chute button:active{background:var(--ink);color:var(--bg)}
@@ -143,6 +155,7 @@ li p{margin:0 0 8px}li p:first-child{font-weight:600}
 </style>
 <dialog id="saved" aria-labelledby="st"><div>
 <div class="top"><h2 id="st">Salvos</h2><button id="close">Fechar</button></div>
+<div id="cols" hidden></div>
 <ul id="list"></ul>
 </div></dialog>
 
@@ -171,6 +184,11 @@ const by=Object.fromEntries(CARDS.map(c=>[c.id,c])),$=i=>document.getElementById
 const load=k=>{try{return new Set(JSON.parse(localStorage.getItem(k))||[])}catch{return new Set}};
 const store=(k,s)=>{try{localStorage.setItem(k,JSON.stringify([...s]))}catch{}if(k!=='feed-ok')dispatchEvent(new Event('koanzo-mudou'))};
 const S={like:load('feed-like'),save:load('feed-save')};
+// Detalhes de cada salvo: d = quando foi salvo, c = coleção, v = último reencontro. Na conta viajam como "id~minutos~coleção"
+const COLS={a:'Contar no almoço',m:'Mandar',r:'Reler'};
+let G={};try{G=JSON.parse(localStorage.getItem('koanzo-guardados'))||{}}catch{}
+const keep=()=>{for(const i in G)if(!S.save.has(i))delete G[i];for(const i of S.save)if(!G[i]?.d)G[i]={...G[i],d:Date.now()};try{localStorage.setItem('koanzo-guardados',JSON.stringify(G))}catch{}};
+keep();
 
 // Temas: [nome no card, nome na lista, descrição, peso]
 const THEMES=[['História real','Histórias reais','Brasileiros que viraram o jogo',3],['Curiosidade','Curiosidades','Fatos improváveis para contar no almoço',3],['Ciência','Ciência','Espaço, natureza e física sem fórmula',3],['Futebol','Futebol','O que aconteceu fora do placar',3],['Comparação','Comparações','Números grandes em tamanho de gente',2.5],['Analogia','Analogias','Coisas difíceis explicadas com coisas simples',2.5],['Medicina','Corpo e medicina','Descobertas, mitos e sinais de alerta',3],['Motivação','Motivação','Um empurrão, sem frase pronta',2.5],['Humor','Humor','Para rir de si mesmo',2],['Livro','Trechos de livros','Clássicos brasileiros',1.5]];
@@ -197,29 +215,48 @@ const foot=c=>`${c.c==='Medicina'?'<p class="note">Informação geral. Não subs
 // Palpite: a pergunta vem antes, e a resposta só aparece depois do chute. O chute fica só no aparelho
 let chutes={};try{chutes=JSON.parse(localStorage.getItem('koanzo-palpites'))||{}}catch{}
 const open=c=>c.p&&!(c.id in chutes),name=c=>open(c)?c.p[0]:c.t;
-const guess=c=>`<article data-id="${esc(c.id)}"><div class="txt" aria-live="polite"><p class="cat">${esc(c.c)}</p><p class="big${c.p[0].length>70?' long':''}">${esc(c.p[0])}</p><p class="by">Qual é o seu palpite?</p><div class="chute">${c.p[1].map((o,i)=>`<button data-a="chute" data-i="${i}">${esc(o)}</button>`).join('')}</div></div>${act(c)}</article>`;
+const guess=(c,volta)=>`<article data-id="${esc(c.id)}"${volta?' class="volta"':''}><div class="txt" aria-live="polite"><p class="cat">${esc(c.c)}</p><p class="big${c.p[0].length>70?' long':''}">${esc(c.p[0])}</p><p class="by">${volta?volta+' Lembra a resposta?':'Qual é o seu palpite?'}</p><div class="chute">${c.p[1].map((o,i)=>`<button data-a="chute" data-i="${i}">${esc(o)}</button>`).join('')}</div></div>${act(c)}</article>`;
 const result=c=>{const i=chutes[c.id],ok=i===c.p[2];return `<p class="res">${ok?'Você acertou!':`Você disse “${esc(c.p[1][i])}”. Não foi dessa vez.`}</p>`};
 // O convite para mandar lembra alguém, conforme o tema
 const CALLS={Humor:['Mande a quem ri à toa','Mande ao amigo sério'],Futebol:['Mande a um torcedor','Mande a um fã'],'História real':['Conte essa história','Mande a alguém'],Curiosidade:['Mande a um curioso','Conte isso a alguém'],'Ciência':['Mande a um curioso','Mande a um nerd'],Medicina:['Mande à família'],'Motivação':['Mande a quem precisa'],Livro:['Mande a quem ama ler'],'Comparação':['Mande a um curioso','Conte isso a alguém'],Analogia:['Explique a alguém']};
 const call=c=>{if(c.p)return 'Desafie alguém';const l=CALLS[c.c]||['Compartilhar'];return l[[...c.id].reduce((a,x)=>a+x.charCodeAt(0),0)%l.length]};
 const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500v6.500h16v-6.500M12 15V4M7.500 8.500 12 4l4.500 4.500"/></svg>';
 const act=c=>`<div class="act"><button data-a="like" aria-pressed="${S.like.has(c.id)}">${S.like.has(c.id)?'Curtido':'Curtir'}</button><button data-a="save" aria-pressed="${S.save.has(c.id)}">${S.save.has(c.id)?'Salvo':'Salvar'}</button><button data-a="share" class="send" aria-label="Compartilhar: ${esc(call(c))}">${ARROW}${esc(call(c))}</button></div>`;
-const html=c=>`<article data-id="${esc(c.id)}"><div class="txt"><p class="cat">${esc(c.c)}</p><p class="big${c.t.length>70?' long':''}">${esc(c.t)}</p>${c.by?`<p class="by">${esc(c.by)}</p>`:''}${c.r?'<button class="more" data-a="more" aria-expanded="false">Ver resposta</button>':''}${c.x?`<div class="info"${c.r?' hidden':''}>${paras(c)}${foot(c)}</div>`:''}</div>${act(c)}</article>`;
+const html=(c,volta)=>`<article data-id="${esc(c.id)}"${volta?' class="volta"':''}><div class="txt">${volta?`<p class="res">${volta} Ainda lembra?</p>`:''}<p class="cat">${esc(c.c)}</p><p class="big${c.t.length>70?' long':''}">${esc(c.t)}</p>${c.by?`<p class="by">${esc(c.by)}</p>`:''}${c.r||volta&&c.x?`<button class="more" data-a="more" data-l="${c.r?'Ver resposta':'Ver o resto'}" aria-expanded="false">${c.r?'Ver resposta':'Ver o resto'}</button>`:''}${c.x?`<div class="info"${c.r||volta?' hidden':''}>${paras(c)}${foot(c)}</div>`:''}</div>${act(c)}</article>`;
 const carousel=c=>{const S=slides(c),n=S.length;return `<article data-id="${esc(c.id)}"><div class="car" tabindex="-1">${S.map((p,i)=>`<div class="txt"><p class="cat">${i?esc(c.t):esc(c.c)}</p>${i?'':`<p class="big${c.t.length>70?' long':''}">${esc(c.t)}</p>${c.by?`<p class="by">${esc(c.by)}</p>`:''}`}${p.length?`<div class="info">${p.map(x=>`<p>${esc(x)}</p>`).join('')}${i===n-1?foot(c):''}</div>`:''}</div>`).join('')}</div><div class="nav"><button data-a="prev" disabled>Voltar</button><span role="img" aria-label="Tela 1 de ${n}">${S.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span><button data-a="next">Continuar</button></div>${act(c)}</article>`};
 // Pausa a cada 10 cards
-const PAUSES=['Qual desses você vai contar para alguém hoje?','O que você leu aqui que ainda não sabia ontem?','Algum desses cards mudou o jeito como você vê alguma coisa?','Se fosse para guardar só um, qual seria?','Respire fundo. Do que você ainda se lembra?','Que pergunta ficou na sua cabeça?'];
+const PAUSES=['Qual desses você vai contar para alguém hoje?','O que você leu aqui que ainda não sabia ontem?','Algum desses cards mudou o jeito como você vê alguma coisa?','Respire fundo. Do que você ainda se lembra?','Que pergunta ficou na sua cabeça?'];
 let count=0,turn=Math.random()*PAUSES.length|0;
-const pause=()=>count%20?`<article class="pause"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="cat">Pausa</p><p class="big">${PAUSES[turn++%PAUSES.length]}</p><p class="by">Continue quando quiser.</p><button class="more" data-app>Colocar na tela inicial</button></article>`:`<article class="pause fav"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">De qual você mais gostou?</p><p class="by">Compartilhe com alguém!</p><ul></ul></article>`;
+// Na pausa dos 10 (e 50, 90...), escolhe um dos últimos lidos para guardar
+const pause=()=>count%40===10?`<article class="pause pega"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">Se fosse para guardar só um, qual seria?</p><ul></ul></article>`:count%20?`<article class="pause"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="cat">Pausa</p><p class="big">${PAUSES[turn++%PAUSES.length]}</p><p class="by">Continue quando quiser.</p><button class="more" data-app>Colocar na tela inicial</button></article>`:`<article class="pause fav"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">De qual você mais gostou?</p><p class="by">Compartilhe com alguém!</p><ul></ul></article>`;
 // A cada 20 cards, sugere compartilhar: primeiro os salvos e curtidos desse trecho; sem nenhum, os últimos vistos
-const favs=()=>{for(const p of feed.querySelectorAll('.fav')){
+const pega=()=>{for(const p of feed.querySelectorAll('.pega')){
+  const ids=[];for(let x=p.previousElementSibling;x&&ids.length<10;x=x.previousElementSibling)if(x.dataset.id&&!ids.includes(x.dataset.id))ids.push(x.dataset.id);
+  const show=[...ids.filter(i=>S.like.has(i)),...ids.filter(i=>!S.like.has(i))].slice(0,3).join();
+  if(p.dataset.show!==show){p.dataset.show=show;p.querySelector('ul').innerHTML=show.split(',').map(i=>`<li data-id="${i}"><span></span><button data-a="save" aria-pressed="${S.save.has(i)}">${S.save.has(i)?'Salvo':'Salvar'}</button></li>`).join('')}
+  p.querySelectorAll('li').forEach(l=>l.querySelector('span').textContent=name(by[l.dataset.id]));
+}};
+const favs=()=>{pega();for(const p of feed.querySelectorAll('.fav')){
   const ids=[];for(let x=p.previousElementSibling;x&&ids.length<20;x=x.previousElementSibling)if(x.dataset.id&&!ids.includes(x.dataset.id))ids.push(x.dataset.id);
   const mine=[...ids.filter(i=>S.save.has(i)),...ids.filter(i=>S.like.has(i)&&!S.save.has(i))],show=(mine.length?mine:ids).slice(0,3).join();
   if(p.dataset.show!==show){p.dataset.show=show;p.querySelector('ul').innerHTML=show.split(',').map(i=>`<li data-id="${i}"><button data-a="share"><span></span><b>${esc(call(by[i]))}</b></button></li>`).join('');
     p.querySelectorAll('li').forEach(l=>l.querySelector('span').textContent=name(by[l.dataset.id]))}
 }};
-const add=(n,first)=>{let h='';while(n--){const c=first||pick(),whole=!!first;first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=open(c)?guess(c):!whole&&lucky(c)?carousel(c):html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h);favs()};
+// Reencontro: um card salvo há 3 dias ou mais volta no feed, com o texto escondido para a pessoa puxar pela memória.
+// No máximo dois por visita, e o mesmo card só volta depois de 14 dias
+const DIA=864e5,ha=i=>{const n=Math.floor((Date.now()-G[i].d)/DIA);return `Você guardou este há ${n<14?n+' dias':n<60?Math.floor(n/7)+' semanas':Math.floor(n/30)+' meses'}.`};
+let voltas=0;
+const again=()=>{const l=[...S.save].filter(i=>by[i]&&!seen[i]&&Date.now()-G[i].d>=3*DIA&&Date.now()-(G[i].v||0)>=14*DIA).sort((a,b)=>(G[a].v||G[a].d)-(G[b].v||G[b].d));return l[0]};
+const eye=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const i=e.target.dataset.id;eye.unobserve(e.target);if(G[i]){G[i].v=Date.now();keep()}window.koanzoMedir?.send('reencontro',{card_id:i})}},{root:feed,threshold:.6});
+const add=(n,first)=>{let h='';while(n--){
+  if(!first&&(count===4&&voltas<1||count===24&&voltas<2)){const i=again();voltas=count===4?1:2;if(i){const c=by[i];seen[i]=1;last=c.c;h+=(c.p?guess:html)(c,ha(i));count++;continue}}
+  const c=first||pick(),whole=!!first;first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=open(c)?guess(c):!whole&&lucky(c)?carousel(c):html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h);feed.querySelectorAll('.volta:not([data-eye])').forEach(a=>{a.dataset.eye=1;eye.observe(a)});favs()};
 const paint=()=>{for(const b of document.querySelectorAll('[data-a=like],[data-a=save]')){const a=b.dataset.a,on=S[a].has(b.closest('[data-id]').dataset.id);b.setAttribute('aria-pressed',on);b.textContent=a==='like'?(on?'Curtido':'Curtir'):(on?'Salvo':'Salvar')}favs()};
-const list=()=>{$('list').innerHTML=[...S.save].reverse().filter(i=>by[i]).map(i=>`<li data-id="${esc(i)}"><p>${esc(by[i].t)}</p>${by[i].by?`<p class="none">${esc(by[i].by)}</p>`:''}${paras(by[i])}<button data-a="drop">Remover</button></li>`).join('')||'<li class="none">Nada salvo ainda. Toque em Salvar num card para guardar aqui.</li>'};
+let col='';
+const list=()=>{
+  const all=[...S.save].reverse().filter(i=>by[i]),has=Object.keys(COLS).filter(k=>all.some(i=>G[i]?.c===k));if(!has.includes(col))col='';
+  $('cols').hidden=!has.length;$('cols').innerHTML=['',...has].map(k=>`<button data-col="${k}" aria-pressed="${k===col}">${COLS[k]||'Todos'} ${k?all.filter(i=>G[i]?.c===k).length:all.length}</button>`).join('');
+  $('list').innerHTML=all.filter(i=>!col||G[i]?.c===col).map(i=>`<li data-id="${esc(i)}"><p>${esc(by[i].t)}</p>${by[i].by?`<p class="none">${esc(by[i].by)}</p>`:''}${paras(by[i])}<div class="act"><button data-a="drop">Remover</button><select aria-label="Coleção"><option value="">Sem coleção</option>${Object.entries(COLS).map(([k,n])=>`<option value="${k}"${G[i]?.c===k?' selected':''}>${n}</option>`).join('')}</select><button data-a="share" class="send">${ARROW}Mandar</button></div></li>`).join('')||'<li class="none">Nada salvo ainda. Toque em Salvar num card para guardar aqui.</li>'};
 
 $('opts').innerHTML=THEMES.map((t,i)=>`<label for="t${i}"><span>${t[1]}<small>${t[2]}</small></span><input type="checkbox" id="t${i}" value="${t[0]}"${sel.has(t[0])?' checked':''}></label>`).join('');
 // Modo claro e escuro. O coala liga o interruptor para clarear e desliga para escurecer; tocar na tela pula a animação
@@ -311,7 +348,7 @@ feed.addEventListener('scroll',e=>{
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.closest('[data-id]').dataset.id,c=by[id];
-  if(a==='more'){const i=b.nextElementSibling;i.hidden=!i.hidden;b.setAttribute('aria-expanded',!i.hidden);b.textContent=i.hidden?'Ver resposta':'Esconder'}
+  if(a==='more'){const i=b.nextElementSibling;i.hidden=!i.hidden;b.setAttribute('aria-expanded',!i.hidden);b.textContent=i.hidden?b.dataset.l:'Esconder'}
   else if(a==='prev'||a==='next')slide(b.closest('article').querySelector('.car'),a==='next'?1:-1);
   else if(a==='share')share(c);
   else if(a==='chute'){
@@ -319,18 +356,31 @@ document.addEventListener('click',async e=>{
     const t=b.closest('.txt'),n=document.createElement('template');n.innerHTML=html(c);t.innerHTML=result(c)+n.content.querySelector('.txt').innerHTML;t.tabIndex=-1;t.focus({preventScroll:true});favs();
     window.koanzoMedir?.send('palpite',{card_id:id,acertou:chutes[id]===c.p[2]?'sim':'nao'});
   }
-  else if(a==='drop'){S.save.delete(id);store('feed-save',S.save);list();paint()}
-  else{S[a].has(id)?S[a].delete(id):S[a].add(id);store('feed-'+a,S[a]);paint()}
+  else if(a==='drop'){S.save.delete(id);keep();store('feed-save',S.save);list();paint()}
+  else{const on=!S[a].has(id);on?S[a].add(id):S[a].delete(id);if(a==='save')keep();store('feed-'+a,S[a]);paint();if(a==='save')ask(on&&id)}
 });
+// Depois de salvar, um toque opcional escolhe a coleção. Na primeira vez, o convite da conta tem a vez
+let sumir;
+const ask=id=>{clearTimeout(sumir);$('praque')?.remove();if(!id)return;setTimeout(()=>{
+  if($('convite')||!S.save.has(id)||$('praque'))return;
+  document.body.insertAdjacentHTML('beforeend',`<div id="praque" role="status"><p>Salvo! É para…</p><div>${Object.entries(COLS).map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')}</div></div>`);
+  const d=$('praque');sumir=setTimeout(()=>d.remove(),7000);
+  d.onclick=e=>{const k=e.target.dataset?.k;if(!k)return;put(id,k);d.innerHTML=`<p>Guardado em “${COLS[k]}”.</p>`;clearTimeout(sumir);sumir=setTimeout(()=>d.remove(),1600)};
+},60)};
+const put=(id,k)=>{if(!G[id])return;G[id].c=k;keep();dispatchEvent(new Event('koanzo-mudou'));if(k)window.koanzoMedir?.send('colecao',{nome:COLS[k]})};
+$('cols').onclick=e=>{const b=e.target.closest('[data-col]');if(b){col=b.dataset.col;list();$('cols').querySelector('[aria-pressed=true]')?.focus()}};
+$('list').addEventListener('change',e=>{const id=e.target.closest('[data-id]')?.dataset.id;if(id){put(id,e.target.value);list();$('list').querySelector(`[data-id="${id}"] select`)?.focus()}});
 document.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];const side={ArrowRight:1,ArrowLeft:-1}[e.key];
   if(side&&!feed.hidden&&!$('saved').open&&!$('share').open){const car=[...document.querySelectorAll('.car')].find(x=>{const r=x.getBoundingClientRect(),m=innerHeight/2;return r.top<m&&r.bottom>m});if(car){e.preventDefault();slide(car,side)}return}
   if(!d||skip||feed.hidden||$('saved').open||$('share').open)return;e.preventDefault();feed.scrollBy({top:d*feed.clientHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('open').onclick=()=>{list();$('saved').showModal()};
 // Usado por conta.js para levar os dados à conta e trazê-los de volta
 window.koanzoFeed={
-  data:()=>({salvos:[...S.save],curtidos:[...S.like],temas:[...load('feed-temas')]}),
-  apply:d=>{for(const [set,k,v] of [[S.save,'feed-save',d.salvos],[S.like,'feed-like',d.curtidos],[sel,'feed-temas',d.temas]]){set.clear();(v||[]).forEach(i=>set.add(i));store(k,set)}
-    THEMES.forEach((t,i)=>$('t'+i).checked=sel.has(t[0]));$('go').disabled=!sel.size;paint();list()}
+  data:()=>({salvos:[...S.save].map(i=>G[i]?.d?[i,Math.floor(G[i].d/6e4),G[i].c||''].join('~'):i),curtidos:[...S.like],temas:[...load('feed-temas')]}),
+  apply:d=>{
+    const g={};for(const s of d.salvos||[]){const [i,t,c]=String(s).split('~'),o=g[i]||(g[i]={...(G[i]?.v&&{v:G[i].v})});if(t)o.d=Math.min(o.d||Infinity,t*6e4);if(c in COLS)o.c=c}
+    G=g;d={...d,salvos:Object.keys(g)};for(const [set,k,v] of [[S.save,'feed-save',d.salvos],[S.like,'feed-like',d.curtidos],[sel,'feed-temas',d.temas]]){set.clear();(v||[]).forEach(i=>set.add(i));store(k,set)}
+    keep();THEMES.forEach((t,i)=>$('t'+i).checked=sel.has(t[0]));$('go').disabled=!sel.size;paint();list()}
 };
 dispatchEvent(new Event('koanzo-pronto'));
 $('close').onclick=()=>$('saved').close();
