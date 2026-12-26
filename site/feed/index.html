@@ -315,8 +315,9 @@ const fim=()=>`<article class="pause fim"><svg class="koala" viewBox="0 0 398 27
 const abrir=()=>{if(!trava)return;trava=false;const f=feed.querySelector('.fim');if(f){f.insertAdjacentHTML('afterend',fim());olho.observe(f.nextElementSibling);f.remove()}add(8)};
 addEventListener('koanzo-entrou',()=>{
   entrou=true;const segue=daPorta;daPorta=false;abrir();if(!$('conta')?.open)return;
-  $('conta').close();const depois=()=>{if(segue)feed.querySelector('[data-a=segue]')?.click()};
-  porta(depois);
+  // O Google abre em outra janela: a cena só começa quando a pessoa volta a ver o Koanzo (no máximo 6 s depois)
+  let ja;const vai=()=>{if(ja)return;ja=1;clearInterval(olha);$('conta').close();porta(()=>{if(segue)feed.querySelector('[data-a=segue]')?.click()})};
+  const inicio=Date.now(),olha=setInterval(()=>{if(!document.hidden&&(document.hasFocus()||Date.now()-inicio>6000))vai()},300);
 });
 addEventListener('koanzo-saiu',()=>{entrou=false;if(!feed.hidden)show(true)});
 // Ao entrar na conta, o coala abre a porta e o que há lá dentro escapa. Tocar na tela pula
@@ -324,10 +325,10 @@ const porta=depois=>{
   const L=$('casa'),F=$('luz'),T=[],at=(ms,f)=>T.push(setTimeout(f,ms));
   const end=()=>{T.forEach(clearTimeout);skip=0;L.classList.add('out');depois();setTimeout(()=>{L.hidden=true;L.className='';F.style.transform=''},400)};
   skip=end;L.hidden=false;if(calm.matches)L.classList.add('a','b','c');L.offsetWidth;L.classList.add('in');
-  if(calm.matches){at(1900,end);return}
+  if(calm.matches){at(3600,end);return}
   at(120,()=>L.classList.add('a'));at(520,()=>L.classList.add('b'));at(900,()=>L.classList.add('c'));
-  at(2150,()=>{const r=$('vao').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;F.style.left=x+'px';F.style.top=y+'px';F.offsetWidth;F.style.transform=`scale(${Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/9})`});
-  at(2700,end);
+  at(4300,()=>{const r=$('vao').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;F.style.left=x+'px';F.style.top=y+'px';F.offsetWidth;F.style.transform=`scale(${Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/9})`});
+  at(4850,end);
 };
 addEventListener('koanzo-login-falhou',()=>{livre=true;abrir()});
 const adeus=()=>`Amanhã tem mais cinco${Number.isInteger(H.g)?', e a resposta do seu palpite':''}.`;
