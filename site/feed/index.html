@@ -159,7 +159,7 @@ const store=(k,s)=>{try{localStorage.setItem(k,JSON.stringify([...s]))}catch{}if
 const S={like:load('feed-like'),save:load('feed-save')};
 
 // Temas: [nome no card, nome na lista, descrição, peso]
-const THEMES=[['História real','Histórias reais','Brasileiros que viraram o jogo',3],['Curiosidade','Curiosidades','Fatos improváveis para contar no almoço',3],['Ciência','Ciência','Espaço, natureza e física sem fórmula',3],['Medicina','Corpo e medicina','Descobertas, mitos e sinais de alerta',3],['Motivação','Motivação','Um empurrão, sem frase pronta',2.5],['Humor','Humor','Para rir de si mesmo',2],['Livro','Trechos de livros','Clássicos brasileiros',1.5]];
+const THEMES=[['História real','Histórias reais','Brasileiros que viraram o jogo',3],['Curiosidade','Curiosidades','Fatos improváveis para contar no almoço',3],['Ciência','Ciência','Espaço, natureza e física sem fórmula',3],['Futebol','Futebol','O que aconteceu fora do placar',3],['Comparação','Comparações','Números grandes em tamanho de gente',2.5],['Analogia','Analogias','Coisas difíceis explicadas com coisas simples',2.5],['Medicina','Corpo e medicina','Descobertas, mitos e sinais de alerta',3],['Motivação','Motivação','Um empurrão, sem frase pronta',2.5],['Humor','Humor','Para rir de si mesmo',2],['Livro','Trechos de livros','Clássicos brasileiros',1.5]];
 const base=Object.fromEntries(THEMES.map(t=>[t[0],t[3]])),sel=load('feed-temas');
 // Sorteio: não repete a categoria anterior (se houver outra escolhida); curtidas aumentam a chance;
 // 1 em cada 8 cards é surpresa de tema não escolhido, exceto Medicina; sai sempre um dos menos vistos.

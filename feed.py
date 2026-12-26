@@ -10,6 +10,8 @@ COM_FONTE = {  # tema: (quantos rascunhos por rodada, que tipo de assunto procur
     "História real": (4, "brasileiras e brasileiros que superaram obstáculos ou fizeram algo surpreendente"),
     "Curiosidade": (5, "acontecimentos, animais, lugares, objetos ou costumes improváveis"),
     "Ciência": (4, "fenômenos, descobertas ou missões de física, espaço, biologia e química"),
+    "Futebol": (4, "episódios improváveis do futebol: jogos, jogadores, regras, estádios e Copas"),
+    "Analogia": (2, "conceitos de ciência, tecnologia ou economia que confundem muita gente"),
     "Medicina": (3, "história da medicina, funcionamento do corpo humano e descobertas médicas"),
 }
 SEM_FONTE = {  # textos originais, sem fatos
@@ -149,7 +151,8 @@ Responda só com JSON: um objeto em que cada chave é o tema e o valor é a list
                 break
         if not artigos:
             continue
-        cuidado = "Não dê conselho, dose nem tratamento. " if tema == "Medicina" else ""
+        cuidado = {"Medicina": "Não dê conselho, dose nem tratamento. ",
+                   "Analogia": "Explique o conceito com uma única analogia do dia a dia, que é sua, e diga onde ela deixa de valer; em \"trecho\", copie a frase que define o conceito. "}.get(tema, "")
         fontes = "\n\n".join(f"### ARTIGO {i}: {a[0]}\n{a[2]}" for i, a in enumerate(artigos))
         try:
             resposta = gemini(f"""{ESTILO}

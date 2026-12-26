@@ -78,7 +78,7 @@ header a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 @media(max-width:600px){.themes li{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="themes"><div class="in">
-<h2>Sete jeitos de sair sabendo mais</h2>
+<h2>Dez jeitos de sair sabendo mais</h2>
 <ul id="list"></ul>
 </div></section>
 
@@ -96,7 +96,7 @@ header a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 </style>
 <section class="two"><div class="in">
 <div><h2>De onde vem o nome</h2><p>No zen, um koan é uma história curta, um diálogo ou uma pergunta que faz a pessoa parar e pensar. Koanzo nasceu daí: cada card é um pequeno motivo para desacelerar. O coala entrou pelo “Koa” do nome e ficou por ser o bicho menos apressado que conhecemos.</p></div>
-<div><h2>Dá para conferir</h2><p>Os cards de curiosidade, ciência, medicina, história e livros trazem a fonte ou um link para você checar. Os textos são escritos com ajuda de inteligência artificial. Os de medicina são informação geral e não substituem consulta.</p></div>
+<div><h2>Dá para conferir</h2><p>Os cards de curiosidade, ciência, medicina, futebol, história e livros trazem a fonte ou um link para você checar. Os textos são escritos com ajuda de inteligência artificial. Os de medicina são informação geral e não substituem consulta.</p></div>
 </div></section>
 
 <section class="end"><div class="in">
@@ -112,7 +112,7 @@ const FEED='feed/';
 // Links antigos de cards (#id) continuam funcionando
 if(location.hash.length>1)location.replace(FEED+location.hash);
 const HOOKS=[['carolina','História real','Ela escrevia em cadernos que achava no lixo. O livro esgotou em uma semana.'],['saara','Ciência','O deserto do Saara aduba a Floresta Amazônica.'],['marshall','Medicina','Um médico bebeu bactérias para provar que estava certo.'],['adhemar','História real','Quatro anos antes de ser o melhor do mundo, ele ficou em 14º.'],['chagas','História real','Ele descobriu uma doença inteira morando num vagão de trem.'],['enedina','História real','Na foto de formatura, eram 32 homens e ela.']];
-const THEMES=[['Histórias reais','Brasileiros que viraram o jogo'],['Curiosidades','Fatos improváveis para contar no almoço'],['Ciência','Espaço, natureza e física sem fórmula'],['Corpo e medicina','Descobertas, mitos e sinais de alerta'],['Motivação','Um empurrão, sem frase pronta'],['Humor','Para rir de si mesmo'],['Trechos de livros','Clássicos brasileiros']];
+const THEMES=[['Histórias reais','Brasileiros que viraram o jogo'],['Curiosidades','Fatos improváveis para contar no almoço'],['Ciência','Espaço, natureza e física sem fórmula'],['Futebol','O que aconteceu fora do placar'],['Comparações','Números grandes em tamanho de gente'],['Analogias','Coisas difíceis explicadas com coisas simples'],['Corpo e medicina','Descobertas, mitos e sinais de alerta'],['Motivação','Um empurrão, sem frase pronta'],['Humor','Para rir de si mesmo'],['Trechos de livros','Clássicos brasileiros']];
 const $=i=>document.getElementById(i);let n=0;
 $('list').innerHTML=THEMES.map(t=>`<li><b>${t[0]}</b><span class="dim">${t[1]}</span></li>`).join('');
 $('other').onclick=()=>{const [id,c,t]=HOOKS[n=(n+1)%HOOKS.length];$('cat').textContent=c;$('hook').textContent=t;$('read').href=FEED+'#'+id};
