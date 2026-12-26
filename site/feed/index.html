@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Koanzo, protótipo de um feed de rolagem infinita em português. A pessoa escolhe os temas numa tela inicial (histórias reais, curiosidades, ciência, medicina, motivação, humor, trechos de livros) e rola um card de texto por tela, com alguns cards sorteados em formato carrossel e uma pausa a cada dez, podendo curtir, salvar, compartilhar como texto ou imagem e conferir a fonte. Visual limpo em verde e branco, com um coala de óculos como marca, parecido com um TikTok de texto ou o Deepstash.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Outfit:wght@500;600&display=swap">
-<script>try{const m=localStorage.getItem("koanzo-modo");if(m)document.documentElement.dataset.theme=m}catch{}</script>
+<script>try{if(localStorage.getItem("koanzo-animar"))document.documentElement.classList.add("anima");const m=localStorage.getItem("koanzo-modo");if(m)document.documentElement.dataset.theme=m}catch{}</script>
 <link rel="icon" href="../icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../icone-180.png">
 <link rel="manifest" href="../manifest.webmanifest">
@@ -25,7 +25,10 @@ button{font:500 15px/1 Figtree,system-ui,sans-serif;color:var(--dim);background:
 button[aria-pressed=true]{color:var(--on)}
 a{color:inherit;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--on);outline-offset:3px;border-radius:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html:not(.anima) *,html:not(.anima) *::before,html:not(.anima) *::after{animation:none!important;transition:none!important}
+/* Versão suave: a cena aparece pronta e some devagar, sem nada voando */
+html:not(.anima) #lamp,html:not(.anima) #casa{transition:opacity .4s!important}
+html:not(.anima) .c .voa{opacity:1!important;transform:translate(var(--x),var(--y)) rotate(var(--r))!important}}
 header{margin-top:0!important;margin-bottom:0!important}
 </style>
 </head>
@@ -113,6 +116,7 @@ header div{display:flex;gap:24px}
 <div id="opts"></div>
 <button id="go">Começar</button>
 <a class="priv" href="../privacidade/">Privacidade</a>
+<button type="button" id="animar" class="priv" style="margin-top:0" hidden></button>
 </form></section>
 
 <style>
@@ -312,14 +316,15 @@ const abrir=()=>{if(!trava)return;trava=false;const f=feed.querySelector('.fim')
 addEventListener('koanzo-entrou',()=>{
   entrou=true;const segue=daPorta;daPorta=false;abrir();if(!$('conta')?.open)return;
   $('conta').close();const depois=()=>{if(segue)feed.querySelector('[data-a=segue]')?.click()};
-  calm.matches?depois():porta(depois);
+  porta(depois);
 });
 addEventListener('koanzo-saiu',()=>{entrou=false;if(!feed.hidden)show(true)});
 // Ao entrar na conta, o coala abre a porta e o que há lá dentro escapa. Tocar na tela pula
 const porta=depois=>{
   const L=$('casa'),F=$('luz'),T=[],at=(ms,f)=>T.push(setTimeout(f,ms));
   const end=()=>{T.forEach(clearTimeout);skip=0;L.classList.add('out');depois();setTimeout(()=>{L.hidden=true;L.className='';F.style.transform=''},400)};
-  skip=end;L.hidden=false;L.offsetWidth;L.classList.add('in');
+  skip=end;L.hidden=false;if(calm.matches)L.classList.add('a','b','c');L.offsetWidth;L.classList.add('in');
+  if(calm.matches){at(1900,end);return}
   at(120,()=>L.classList.add('a'));at(520,()=>L.classList.add('b'));at(900,()=>L.classList.add('c'));
   at(2150,()=>{const r=$('vao').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;F.style.left=x+'px';F.style.top=y+'px';F.offsetWidth;F.style.transform=`scale(${Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/9})`});
   at(2700,end);
@@ -355,7 +360,7 @@ const list=()=>{
 
 $('opts').innerHTML=THEMES.map((t,i)=>`<label for="t${i}"><span>${t[1]}<small>${t[2]}</small></span><input type="checkbox" id="t${i}" value="${t[0]}"${sel.has(t[0])?' checked':''}></label>`).join('');
 // Modo claro e escuro. O coala liga o interruptor para clarear e desliga para escurecer; tocar na tela pula a animação
-const root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)'),night=matchMedia('(prefers-color-scheme:dark)');
+const root=document.documentElement,pouco=matchMedia('(prefers-reduced-motion:reduce)'),calm={get matches(){return pouco.matches&&!root.classList.contains('anima')}},night=matchMedia('(prefers-color-scheme:dark)');
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':night.matches;
 const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg>';
 const face=()=>{const d=dark();$('mode').innerHTML=d?SUN:MOON;$('mode').setAttribute('aria-label',d?'Mudar para modo claro':'Mudar para modo escuro')};
@@ -368,6 +373,7 @@ const lights=on=>{
   const end=()=>{T.forEach(clearTimeout);skip=0;setMode(on?'light':'dark');L.classList.add('out');setTimeout(()=>{L.hidden=true;L.className='';F.style.transform=F.style.transition=''},300)};
   skip=end;L.classList.toggle('off',!on);L.hidden=false;
   if(!on){F.style.transition='none';F.style.transform=place();F.offsetWidth;F.style.transition=''}
+  if(calm.matches){L.classList.add('a','b','c');F.style.transform='';L.offsetWidth;L.classList.add('in');at(1300,end);return}
   L.offsetWidth;L.classList.add('in');
   at(120,()=>L.classList.add('a'));
   at(520,()=>L.classList.add('b'));
@@ -376,8 +382,12 @@ const lights=on=>{
   else{at(1060,()=>F.style.transform='scale(0)');at(1950,()=>L.classList.remove('a','b'));at(2350,end)}
 };
 $('lamp').onclick=$('casa').onclick=()=>skip&&skip();
-$('mode').onclick=()=>{if(skip)return;const on=dark();calm.matches?setMode(on?'light':'dark'):lights(on)};
+$('mode').onclick=()=>{if(skip)return;const on=dark();lights(on)};
 night.addEventListener('change',face);face();
+// Aparelhos com "reduzir movimento" veem a versão suave; aqui a pessoa pode ligar a completa só no Koanzo
+const animar=()=>{$('animar').hidden=!pouco.matches;$('animar').textContent=calm.matches?'Ligar animações':'Desligar animações'};
+$('animar').onclick=()=>{const on=root.classList.toggle('anima');try{on?localStorage.setItem('koanzo-animar','1'):localStorage.removeItem('koanzo-animar')}catch{}animar()};
+pouco.addEventListener('change',animar);animar();
 const show=(f,first)=>{$('pick').hidden=$('tag').hidden=f;feed.hidden=$('nav').hidden=!f;if(f){feed.innerHTML='';last='';count=0;trava=trancado();if(first)add(1,first);hoje();if(!trava)add(8);feed.scrollTop=0;feed.focus({preventScroll:true})}else $('go').disabled=!sel.size};
 $('themes').addEventListener('change',e=>{e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);store('feed-temas',sel);$('go').disabled=!sel.size});
 $('themes').addEventListener('submit',e=>{e.preventDefault();if(sel.size){store('feed-ok',['1']);show(true)}});
