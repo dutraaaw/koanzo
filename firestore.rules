@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada pessoa lê, grava e apaga só o próprio documento
+    match /usuarios/{uid} {
+      function dona() { return request.auth != null && request.auth.uid == uid; }
+      function lista(campo, max) {
+        return request.resource.data[campo] is list && request.resource.data[campo].size() <= max;
+      }
+      allow read, delete: if dona();
+      allow create, update: if dona()
+        && request.resource.data.keys().hasOnly(['salvos', 'curtidos', 'temas', 'atualizado'])
+        && request.resource.data.keys().hasAll(['salvos', 'curtidos', 'temas', 'atualizado'])
+        && lista('salvos', 5000) && lista('curtidos', 5000) && lista('temas', 20)
+        && request.resource.data.atualizado == request.time;
+    }
+  }
+}

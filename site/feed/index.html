@@ -65,7 +65,7 @@ article{min-height:100%;max-width:640px;margin:auto;padding:8px 24px 10px;displa
 .nav i.on{background:var(--g)}
 .act{display:flex;gap:28px;border-top:1px solid var(--line);padding-top:8px}
 </style>
-<header><h1><a href="../"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg>Koanzo</a></h1><div id="nav" hidden><button id="topics">Temas</button><button id="open">Salvos</button></div><button id="mode"></button></header>
+<header><h1><a href="../"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><span>Koanzo</span></a></h1><div id="nav" hidden><button id="topics">Temas</button><button id="open">Salvos</button></div><button id="mode"></button></header>
 <style>
 #pick{flex:1;min-height:0;overflow-y:auto}
 #pick form{max-width:640px;min-height:100%;margin:auto;padding:16px 24px 24px;display:flex;flex-direction:column}
@@ -92,6 +92,9 @@ header div{display:flex;gap:24px}
 
 <style>
 header{gap:18px}
+#eu{width:44px;display:grid;place-items:center;color:var(--ink)}#eu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}#eu.ok svg{fill:var(--g)}
+#eu+#mode{margin-left:-10px}
+@media(max-width:440px){header{gap:10px}#nav{gap:18px!important}#nav:not([hidden])~#eu{margin-left:4px}header:has(#nav:not([hidden])) h1 span{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}}
 h1{margin-right:auto}
 #mode{width:44px;margin-right:-11px;display:grid;place-items:center;color:var(--ink)}
 #mode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -152,7 +155,7 @@ fetch('../cards.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;retur
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),link=u=>/^https:\/\//.test(u)?esc(u):'#';
 const by=Object.fromEntries(CARDS.map(c=>[c.id,c])),$=i=>document.getElementById(i),feed=$('feed');
 const load=k=>{try{return new Set(JSON.parse(localStorage.getItem(k))||[])}catch{return new Set}};
-const store=(k,s)=>{try{localStorage.setItem(k,JSON.stringify([...s]))}catch{}};
+const store=(k,s)=>{try{localStorage.setItem(k,JSON.stringify([...s]))}catch{}if(k!=='feed-ok')dispatchEvent(new Event('koanzo-mudou'))};
 const S={like:load('feed-like'),save:load('feed-save')};
 
 // Temas: [nome no card, nome na lista, descrição, peso]
@@ -285,9 +288,17 @@ document.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];
   if(side&&!feed.hidden&&!$('saved').open&&!$('share').open){const car=[...document.querySelectorAll('.car')].find(x=>{const r=x.getBoundingClientRect(),m=innerHeight/2;return r.top<m&&r.bottom>m});if(car){e.preventDefault();slide(car,side)}return}
   if(!d||skip||feed.hidden||$('saved').open||$('share').open)return;e.preventDefault();feed.scrollBy({top:d*feed.clientHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('open').onclick=()=>{list();$('saved').showModal()};
+// Usado por conta.js para levar os dados à conta e trazê-los de volta
+window.koanzoFeed={
+  data:()=>({salvos:[...S.save],curtidos:[...S.like],temas:[...load('feed-temas')]}),
+  apply:d=>{for(const [set,k,v] of [[S.save,'feed-save',d.salvos],[S.like,'feed-like',d.curtidos],[sel,'feed-temas',d.temas]]){set.clear();(v||[]).forEach(i=>set.add(i));store(k,set)}
+    THEMES.forEach((t,i)=>$('t'+i).checked=sel.has(t[0]));$('go').disabled=!sel.size;paint();list()}
+};
+dispatchEvent(new Event('koanzo-pronto'));
 $('close').onclick=()=>$('saved').close();
 }).catch(e=>{console.error(e);const p=document.createElement('p');p.style.padding='24px';p.textContent='Não foi possível carregar os cards. Confira a internet e abra a página de novo.';document.body.append(p)});
 </script>
 <script src="../medir.js"></script>
+<script type="module" src="../conta.js"></script>
 </body>
 </html>

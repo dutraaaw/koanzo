@@ -20,7 +20,7 @@ const stop=()=>{
     document.cookie=n+'=;max-age=0;path=/';for(let i=0;i<d.length-1;i++)document.cookie=n+'=;max-age=0;path=/;domain=.'+d.slice(i).join('.')}
 };
 const choose=v=>{set(v);v==='sim'?start():stop();document.getElementById('medir')?.remove();dispatchEvent(new CustomEvent('medir',{detail:v}))};
-window.koanzoMedir={get,choose};
+window.koanzoMedir={get,choose,send};
 
 const ask=()=>{
   const b=document.createElement('section');b.id='medir';b.setAttribute('aria-label','Permissão para estatísticas');

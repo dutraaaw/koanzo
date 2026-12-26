@@ -27,6 +27,10 @@ A IA recebe o texto de um artigo da Wikipédia e só pode usar o que está nele.
 
 `site/medir.js` usa o Google Analytics do projeto Firebase `koanzo` e só carrega depois que a pessoa aceita. Ao contar algo novo, atualize também `site/privacidade/index.html`.
 
+## Contas
+
+`site/conta.js` cuida do login com Google ou e-mail (Firebase `koanzo`). Os dados ficam no Firestore, em `usuarios/{uid}`. As regras de acesso estão em `firestore.rules` e precisam ser coladas em **Firestore > Regras** sempre que mudarem.
+
 ## Mudar alguma coisa
 
 - Quantidade e assuntos: o começo de `feed.py`.
