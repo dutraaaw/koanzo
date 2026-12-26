@@ -50,6 +50,10 @@ article{min-height:100%;max-width:640px;margin:auto;padding:8px 24px 10px;displa
 .info a{color:var(--dim);font-size:15px;display:inline-block;padding:8px 0}
 .pause{justify-content:center}
 .pause .koala{width:132px;margin-bottom:28px}
+.fav ul{width:100%;margin-top:20px}
+.fav li{padding:0}
+.fav button{display:block;width:100%;padding:14px 0;text-align:left;line-height:1.35;color:var(--ink);font-size:17px}
+.fav b{display:block;margin-top:4px;font-weight:500;font-size:15px;color:var(--dim)}
 .car{flex:1 0 auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -24px}
 .car::-webkit-scrollbar{display:none}
 .car .txt{flex:0 0 100%;padding:0 24px;scroll-snap-align:start;scroll-snap-stop:always}
@@ -135,7 +139,7 @@ li p{margin:0 0 8px}li p:first-child{font-weight:600}
 <div class="top"><h2 id="sht">Compartilhar</h2><button id="shx">Fechar</button></div>
 <div id="shi" hidden><img id="shp" alt="Imagem do card"><p>Toque e segure a imagem para salvar ou enviar.</p></div>
 <button class="row" id="sh1">Enviar como imagem</button>
-<a class="row" id="sh2" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+<a class="row" id="sh2" target="_blank" rel="noopener">Enviar texto no WhatsApp</a>
 <button class="row" id="sh3">Copiar texto</button>
 </div></dialog>
 
@@ -177,9 +181,16 @@ const carousel=c=>{const S=slides(c),n=S.length;return `<article data-id="${esc(
 // Pausa a cada 10 cards
 const PAUSES=['Qual desses você vai contar para alguém hoje?','O que você leu aqui que ainda não sabia ontem?','Algum desses cards mudou o jeito como você vê alguma coisa?','Se fosse para guardar só um, qual seria?','Respire fundo. Do que você ainda se lembra?','Que pergunta ficou na sua cabeça?'];
 let count=0,turn=Math.random()*PAUSES.length|0;
-const pause=()=>`<article class="pause"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="cat">Pausa</p><p class="big">${PAUSES[turn++%PAUSES.length]}</p><p class="by">Continue quando quiser.</p></article>`;
-const add=(n,first)=>{let h='';while(n--){const c=first||pick(),whole=!!first;first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=!whole&&lucky(c)?carousel(c):html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h)};
-const paint=()=>{for(const b of document.querySelectorAll('[data-a=like],[data-a=save]')){const a=b.dataset.a,on=S[a].has(b.closest('[data-id]').dataset.id);b.setAttribute('aria-pressed',on);b.textContent=a==='like'?(on?'Curtido':'Curtir'):(on?'Salvo':'Salvar')}};
+const pause=()=>count%20?`<article class="pause"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="cat">Pausa</p><p class="big">${PAUSES[turn++%PAUSES.length]}</p><p class="by">Continue quando quiser.</p></article>`:`<article class="pause fav"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">De qual você mais gostou?</p><p class="by">Compartilhe com alguém!</p><ul></ul></article>`;
+// A cada 20 cards, sugere compartilhar: primeiro os salvos e curtidos desse trecho; sem nenhum, os últimos vistos
+const favs=()=>{for(const p of feed.querySelectorAll('.fav')){
+  const ids=[];for(let x=p.previousElementSibling;x&&ids.length<20;x=x.previousElementSibling)if(x.dataset.id&&!ids.includes(x.dataset.id))ids.push(x.dataset.id);
+  const mine=[...ids.filter(i=>S.save.has(i)),...ids.filter(i=>S.like.has(i)&&!S.save.has(i))],show=(mine.length?mine:ids).slice(0,3).join();
+  if(p.dataset.show!==show){p.dataset.show=show;p.querySelector('ul').innerHTML=show.split(',').map(i=>`<li data-id="${i}"><button data-a="share"><span></span><b>Compartilhar</b></button></li>`).join('');
+    p.querySelectorAll('li').forEach(l=>l.querySelector('span').textContent=by[l.dataset.id].t)}
+}};
+const add=(n,first)=>{let h='';while(n--){const c=first||pick(),whole=!!first;first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=!whole&&lucky(c)?carousel(c):html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h);favs()};
+const paint=()=>{for(const b of document.querySelectorAll('[data-a=like],[data-a=save]')){const a=b.dataset.a,on=S[a].has(b.closest('[data-id]').dataset.id);b.setAttribute('aria-pressed',on);b.textContent=a==='like'?(on?'Curtido':'Curtir'):(on?'Salvo':'Salvar')}favs()};
 const list=()=>{$('list').innerHTML=[...S.save].reverse().filter(i=>by[i]).map(i=>`<li data-id="${esc(i)}"><p>${esc(by[i].t)}</p>${by[i].by?`<p class="none">${esc(by[i].by)}</p>`:''}${paras(by[i])}<button data-a="drop">Remover</button></li>`).join('')||'<li class="none">Nada salvo ainda. Toque em Salvar num card para guardar aqui.</li>'};
 
 $('opts').innerHTML=THEMES.map((t,i)=>`<label for="t${i}"><span>${t[1]}<small>${t[2]}</small></span><input type="checkbox" id="t${i}" value="${t[0]}"${sel.has(t[0])?' checked':''}></label>`).join('');
@@ -227,7 +238,7 @@ const draw=c=>{
   if(B.length){y+=16;g.fillStyle='#457962';F(400,29);for(const l of B){g.fillText(l,M,y);y+=40}}
   g.fillStyle='#006b45';F(400,38*f);if(X.length)y+=34*f;for(const p of X){for(const l of p){g.fillText(l,M,y);y+=54*f}y+=22*f}
   g.fillStyle='#dbe7e0';g.fillRect(M,H-160,W-2*M,2);
-  g.fillStyle='#006b45';F(600,44);g.fillText('Koanzo',M+98,H-116);koala(g,M,H-126,80);
+  g.fillStyle='#006b45';F(600,44);F(600,60);g.fillText('Koanzo',M+148,H-128);koala(g,M,H-140,124);
   g.fillStyle='#457962';F(400,30);g.textAlign='right';g.fillText('Pare. Pense. Aprenda.',W-M,H-109);
   return k;
 };
