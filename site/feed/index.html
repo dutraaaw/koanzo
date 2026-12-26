@@ -47,6 +47,15 @@ article{min-height:100%;max-width:640px;margin:auto;padding:8px 24px 10px;displa
 .big{font-size:clamp(26px,7.2vw,40px);line-height:1.16;font-weight:500;font-family:Outfit,Figtree,system-ui,sans-serif;margin:0;text-wrap:pretty}
 .big.long{font-size:clamp(23px,6.4vw,34px)}
 .by{color:var(--dim);margin:16px 0 0}
+.send{display:inline-flex;align-items:center;gap:7px;margin-left:auto!important;color:var(--ink);white-space:nowrap}
+.send svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:400px){.act{gap:20px!important}}
+@media(max-width:350px){.send{white-space:normal;text-align:right;line-height:1.2}.send svg{display:none}}
+.chute{display:grid;gap:10px;width:100%;margin-top:22px}
+.chute button{min-height:54px;padding:10px 18px;border:1px solid var(--ink);border-radius:8px;color:var(--ink);font-size:18px;line-height:1.25;text-align:left}
+.chute button:active{background:var(--ink);color:var(--bg)}
+.res{margin:0 0 14px;font-weight:600;color:var(--on)}
+.txt:focus{outline:0}
 .more{margin-top:12px;text-decoration:underline;text-underline-offset:4px}
 .info{margin-top:12px;font-size:17px;line-height:1.43}.info p{margin:0 0 10px;text-wrap:pretty}
 .info a{color:var(--dim);font-size:15px;display:inline-block;padding:8px 0}
@@ -154,7 +163,7 @@ li p{margin:0 0 8px}li p:first-child{font-weight:600}
 </div></dialog>
 
 <script>
-// Os cards ficam em cards.json: c = categoria, t = título, x = texto, by = obra, s = [fonte, link], q = busca na Wikipédia
+// Os cards ficam em cards.json: c = categoria, t = título, x = texto, by = obra, s = [fonte, link], q = busca na Wikipédia, p = [pergunta, opções, posição da certa] para virar palpite
 fetch('../cards.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(CARDS=>{
 // Todo texto vindo de cards.json passa por aqui antes de entrar na página
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';'),link=u=>/^https:\/\//.test(u)?esc(u):'#';
@@ -185,7 +194,16 @@ let since=2;
 const slides=c=>{const p=c.x.split('\n');return c.c==='Humor'||p.length===1?[[],p]:[[p[0]],...p.slice(1).map(x=>[x])]};
 const lucky=c=>{const ok=c.x&&!NEVER.includes(c.id)&&since>0&&(Math.random()<CHANCE||since>=4);since=ok?0:since+1;return ok};
 const foot=c=>`${c.c==='Medicina'?'<p class="note">Informação geral. Não substitui consulta médica.</p>':''}${c.s?`<a href="${link(c.s[1])}" target="_blank" rel="noopener">Fonte: ${esc(c.s[0])}</a>`:c.q?`<a href="https://pt.wikipedia.org/w/index.php?search=${encodeURIComponent(c.q)}" target="_blank" rel="noopener">Conferir na Wikipédia</a>`:''}`;
-const act=c=>`<div class="act"><button data-a="like" aria-pressed="${S.like.has(c.id)}">${S.like.has(c.id)?'Curtido':'Curtir'}</button><button data-a="save" aria-pressed="${S.save.has(c.id)}">${S.save.has(c.id)?'Salvo':'Salvar'}</button><button data-a="share">Compartilhar</button></div>`;
+// Palpite: a pergunta vem antes, e a resposta só aparece depois do chute. O chute fica só no aparelho
+let chutes={};try{chutes=JSON.parse(localStorage.getItem('koanzo-palpites'))||{}}catch{}
+const open=c=>c.p&&!(c.id in chutes),name=c=>open(c)?c.p[0]:c.t;
+const guess=c=>`<article data-id="${esc(c.id)}"><div class="txt" aria-live="polite"><p class="cat">${esc(c.c)}</p><p class="big${c.p[0].length>70?' long':''}">${esc(c.p[0])}</p><p class="by">Qual é o seu palpite?</p><div class="chute">${c.p[1].map((o,i)=>`<button data-a="chute" data-i="${i}">${esc(o)}</button>`).join('')}</div></div>${act(c)}</article>`;
+const result=c=>{const i=chutes[c.id],ok=i===c.p[2];return `<p class="res">${ok?'Você acertou!':`Você disse “${esc(c.p[1][i])}”. Não foi dessa vez.`}</p>`};
+// O convite para mandar lembra alguém, conforme o tema
+const CALLS={Humor:['Mande a quem ri à toa','Mande ao amigo sério'],Futebol:['Mande a um torcedor','Mande a um fã'],'História real':['Conte essa história','Mande a alguém'],Curiosidade:['Mande a um curioso','Conte isso a alguém'],'Ciência':['Mande a um curioso','Mande a um nerd'],Medicina:['Mande à família'],'Motivação':['Mande a quem precisa'],Livro:['Mande a quem ama ler'],'Comparação':['Mande a um curioso','Conte isso a alguém'],Analogia:['Explique a alguém']};
+const call=c=>{if(c.p)return 'Desafie alguém';const l=CALLS[c.c]||['Compartilhar'];return l[[...c.id].reduce((a,x)=>a+x.charCodeAt(0),0)%l.length]};
+const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.500v6.500h16v-6.500M12 15V4M7.500 8.500 12 4l4.500 4.500"/></svg>';
+const act=c=>`<div class="act"><button data-a="like" aria-pressed="${S.like.has(c.id)}">${S.like.has(c.id)?'Curtido':'Curtir'}</button><button data-a="save" aria-pressed="${S.save.has(c.id)}">${S.save.has(c.id)?'Salvo':'Salvar'}</button><button data-a="share" class="send" aria-label="Compartilhar: ${esc(call(c))}">${ARROW}${esc(call(c))}</button></div>`;
 const html=c=>`<article data-id="${esc(c.id)}"><div class="txt"><p class="cat">${esc(c.c)}</p><p class="big${c.t.length>70?' long':''}">${esc(c.t)}</p>${c.by?`<p class="by">${esc(c.by)}</p>`:''}${c.r?'<button class="more" data-a="more" aria-expanded="false">Ver resposta</button>':''}${c.x?`<div class="info"${c.r?' hidden':''}>${paras(c)}${foot(c)}</div>`:''}</div>${act(c)}</article>`;
 const carousel=c=>{const S=slides(c),n=S.length;return `<article data-id="${esc(c.id)}"><div class="car" tabindex="-1">${S.map((p,i)=>`<div class="txt"><p class="cat">${i?esc(c.t):esc(c.c)}</p>${i?'':`<p class="big${c.t.length>70?' long':''}">${esc(c.t)}</p>${c.by?`<p class="by">${esc(c.by)}</p>`:''}`}${p.length?`<div class="info">${p.map(x=>`<p>${esc(x)}</p>`).join('')}${i===n-1?foot(c):''}</div>`:''}</div>`).join('')}</div><div class="nav"><button data-a="prev" disabled>Voltar</button><span role="img" aria-label="Tela 1 de ${n}">${S.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span><button data-a="next">Continuar</button></div>${act(c)}</article>`};
 // Pausa a cada 10 cards
@@ -196,10 +214,10 @@ const pause=()=>count%20?`<article class="pause"><svg class="koala" viewBox="0 0
 const favs=()=>{for(const p of feed.querySelectorAll('.fav')){
   const ids=[];for(let x=p.previousElementSibling;x&&ids.length<20;x=x.previousElementSibling)if(x.dataset.id&&!ids.includes(x.dataset.id))ids.push(x.dataset.id);
   const mine=[...ids.filter(i=>S.save.has(i)),...ids.filter(i=>S.like.has(i)&&!S.save.has(i))],show=(mine.length?mine:ids).slice(0,3).join();
-  if(p.dataset.show!==show){p.dataset.show=show;p.querySelector('ul').innerHTML=show.split(',').map(i=>`<li data-id="${i}"><button data-a="share"><span></span><b>Compartilhar</b></button></li>`).join('');
-    p.querySelectorAll('li').forEach(l=>l.querySelector('span').textContent=by[l.dataset.id].t)}
+  if(p.dataset.show!==show){p.dataset.show=show;p.querySelector('ul').innerHTML=show.split(',').map(i=>`<li data-id="${i}"><button data-a="share"><span></span><b>${esc(call(by[i]))}</b></button></li>`).join('');
+    p.querySelectorAll('li').forEach(l=>l.querySelector('span').textContent=name(by[l.dataset.id]))}
 }};
-const add=(n,first)=>{let h='';while(n--){const c=first||pick(),whole=!!first;first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=!whole&&lucky(c)?carousel(c):html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h);favs()};
+const add=(n,first)=>{let h='';while(n--){const c=first||pick(),whole=!!first;first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=open(c)?guess(c):!whole&&lucky(c)?carousel(c):html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h);favs()};
 const paint=()=>{for(const b of document.querySelectorAll('[data-a=like],[data-a=save]')){const a=b.dataset.a,on=S[a].has(b.closest('[data-id]').dataset.id);b.setAttribute('aria-pressed',on);b.textContent=a==='like'?(on?'Curtido':'Curtir'):(on?'Salvo':'Salvar')}favs()};
 const list=()=>{$('list').innerHTML=[...S.save].reverse().filter(i=>by[i]).map(i=>`<li data-id="${esc(i)}"><p>${esc(by[i].t)}</p>${by[i].by?`<p class="none">${esc(by[i].by)}</p>`:''}${paras(by[i])}<button data-a="drop">Remover</button></li>`).join('')||'<li class="none">Nada salvo ainda. Toque em Salvar num card para guardar aqui.</li>'};
 
@@ -234,8 +252,12 @@ $('themes').addEventListener('submit',e=>{e.preventDefault();if(sel.size){store(
 $('topics').onclick=()=>show(false);
 // Compartilhar
 let cur;
-const site=()=>/(^|\.)koanzo\.com\.br$|\.github\.io$/.test(location.hostname)?location.origin+location.pathname:'';
-const message=c=>[c.t+(c.by?'\n'+c.by:''),'Vi no Koanzo: histórias curtas para parar, pensar e aprender algo novo todo dia. Conheça:\n'+(site()?site()+'#'+c.id:'https://koanzo.com.br')].join('\n\n');
+// Cada card tem uma página com prévia própria, criada por paginas.py na publicação
+const url=c=>'https://koanzo.com.br/c/'+c.id;
+const message=c=>c.p?[open(c)?'Você acerta esta?':chutes[c.id]===c.p[2]?'Eu acertei esta. E você?':'Eu errei esta. E você?',c.p[0],'Dê o seu palpite no Koanzo:\n'+url(c)].join('\n\n')
+  :[c.t+(c.by?'\n'+c.by:''),'Li no Koanzo e lembrei de você. São histórias curtas para ler sem pressa:\n'+url(c)].join('\n\n');
+// No desafio, a imagem leva a pergunta e as opções, nunca a resposta
+const front=c=>c.p?{c:'Qual é o seu palpite?',t:c.p[0],x:c.p[1].map((o,i)=>'ABCD'[i]+') '+o).join('\n')}:c;
 const KOALA=[['G','M313 381a72 72 0 1 0 144 0a72 72 0 1 0 -144 0zM567 381a72 72 0 1 0 144 0a72 72 0 1 0 -144 0z'],['D','M347 383a38 38 0 1 0 76 0a38 38 0 1 0 -76 0zM601 383a38 38 0 1 0 76 0a38 38 0 1 0 -76 0z'],['G','M377 475A135 141 0 0 1 647 475A135 112 0 0 1 377 475z'],['D','M512 461C532 461 539 490 539 514C539 532 529 539 512 539C495 539 485 532 485 514C485 490 492 461 512 461z']],GLASSES='M401 459a43 43 0 1 0 86 0a43 43 0 1 0 -86 0zM537 459a43 43 0 1 0 86 0a43 43 0 1 0 -86 0zM486 451Q512 433 538 451M381 457H401M623 457H643';
 const koala=(g,x,y,w)=>{g.save();g.translate(x,y);g.scale(w/398,w/398);g.translate(-313,-309);for(const [c,d] of KOALA){g.fillStyle=c==='G'?'#00a76c':'#14432c';g.fill(new Path2D(d))}g.strokeStyle='#14432c';g.lineWidth=10;g.stroke(new Path2D(GLASSES));g.restore()};
 const draw=c=>{
@@ -260,7 +282,7 @@ const png=k=>{const u=k.toDataURL('image/png'),d=atob(u.split(',')[1]),n=new Uin
 // No celular abre direto o menu do aparelho, com imagem e legenda; onde isso não existe, mostra o painel
 const panel=c=>{$('sh3').textContent='Copiar texto e link';$('sh2').href='https://wa.me/?text='+encodeURIComponent(message(c));if(!$('share').open)$('share').showModal()};
 const share=async c=>{
-  cur=c;const [u,f]=png(draw(c));$('shp').src=$('sh1').href=u;
+  cur=c;const [u,f]=png(draw(front(c)));$('shp').src=$('sh1').href=u;
   if(!navigator.canShare?.({files:[f]}))return panel(c);
   try{await navigator.share({files:[f],text:message(c)});window.koanzoMedir?.send('share',{method:'imagem',content_type:'card',item_id:c.id})}
   catch(e){if(e?.name!=='AbortError')panel(c)}
@@ -270,6 +292,10 @@ $('shx').onclick=()=>$('share').close();
 $('share').addEventListener('click',e=>{if(e.target===$('share'))$('share').close()});
 // Link compartilhado (#id) abre direto no card; sem temas escolhidos, mostra todos
 const shared=by[location.hash.slice(1)];
+const veio=/[?&]via=card/.test(location.search);
+// O endereço fica limpo depois de abrir; só o link compartilhado leva o nome do card
+if(location.hash||location.search)history.replaceState(null,'',location.pathname);
+if(veio){if(shared)addEventListener('load',()=>setTimeout(()=>window.koanzoMedir?.send('chegou_por_card',{card_id:shared.id})))}
 if(shared&&!sel.size)THEMES.forEach((t,i)=>{sel.add(t[0]);$('t'+i).checked=true});
 show(!!shared||load('feed-ok').size>0&&sel.size>0,shared);
 feed.addEventListener('scroll',()=>{if(!feed.hidden&&feed.scrollHeight-feed.scrollTop<feed.clientHeight*5)add(8)},{passive:true});
@@ -288,6 +314,11 @@ document.addEventListener('click',async e=>{
   if(a==='more'){const i=b.nextElementSibling;i.hidden=!i.hidden;b.setAttribute('aria-expanded',!i.hidden);b.textContent=i.hidden?'Ver resposta':'Esconder'}
   else if(a==='prev'||a==='next')slide(b.closest('article').querySelector('.car'),a==='next'?1:-1);
   else if(a==='share')share(c);
+  else if(a==='chute'){
+    chutes[id]=+b.dataset.i;try{localStorage.setItem('koanzo-palpites',JSON.stringify(chutes))}catch{}
+    const t=b.closest('.txt'),n=document.createElement('template');n.innerHTML=html(c);t.innerHTML=result(c)+n.content.querySelector('.txt').innerHTML;t.tabIndex=-1;t.focus({preventScroll:true});favs();
+    window.koanzoMedir?.send('palpite',{card_id:id,acertou:chutes[id]===c.p[2]?'sim':'nao'});
+  }
   else if(a==='drop'){S.save.delete(id);store('feed-save',S.save);list();paint()}
   else{S[a].has(id)?S[a].delete(id):S[a].add(id);store('feed-'+a,S[a]);paint()}
 });

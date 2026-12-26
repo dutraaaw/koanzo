@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://koanzo.com.br/sitemap.xml
