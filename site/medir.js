@@ -24,7 +24,7 @@ window.koanzoMedir={get,choose,send};
 
 const ask=()=>{
   const b=document.createElement('section');b.id='medir';b.setAttribute('aria-label','Permissão para estatísticas');
-  b.innerHTML=`<style>#medir{position:sticky;bottom:0;z-index:5;flex:none;background:var(--bg);border-top:1px solid var(--line);font:400 15px/1.45 Figtree,system-ui,sans-serif;color:var(--ink)}
+  b.innerHTML=`<style>#medir{margin-top:auto;position:sticky;bottom:0;z-index:5;flex:none;background:var(--bg);border-top:1px solid var(--line);font:400 15px/1.45 Figtree,system-ui,sans-serif;color:var(--ink)}
 #medir>div{max-width:640px;margin:auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 #medir p{flex:1 1 260px;margin:0}#medir a{color:inherit;text-underline-offset:3px}
 #medir span{display:flex;gap:10px}

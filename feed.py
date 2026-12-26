@@ -11,6 +11,7 @@ COM_FONTE = {  # tema: que tipo de assunto procurar na Wikipédia
     "História real": "brasileiras e brasileiros que superaram obstáculos ou fizeram algo surpreendente",
     "Curiosidade": "acontecimentos, animais, lugares, objetos ou costumes improváveis",
     "Ciência": "fenômenos, descobertas ou missões de física, espaço, biologia e química",
+    "Tecnologia": "invenções, origens de nomes e aparelhos, erros famosos, pioneiras e pioneiros da computação e da internet, inclusive brasileiros",
     "Futebol": "episódios improváveis do futebol: jogos, jogadores, regras, estádios e Copas",
     "Analogia": "conceitos de ciência, tecnologia ou economia que confundem muita gente",
     "Medicina": "história da medicina, funcionamento do corpo humano e descobertas médicas",
@@ -21,10 +22,10 @@ SEM_FONTE = {
 }
 # O que o robô escreve em cada dia: {tema: quantos}. Os dias seguem esta ordem e recomeçam.
 RODIZIO = [
-    {"História real": 2, "Futebol": 2, "Curiosidade": 2, "Humor": 2},
+    {"História real": 2, "Futebol": 2, "Tecnologia": 2, "Humor": 2},
     {"Ciência": 2, "Analogia": 2, "História real": 1, "Medicina": 2},
     {"Curiosidade": 2, "Futebol": 2, "Ciência": 1, "Humor": 2},
-    {"História real": 2, "Ciência": 2, "Analogia": 1, "Motivação": 1},
+    {"História real": 2, "Ciência": 1, "Tecnologia": 2, "Analogia": 1, "Motivação": 1},
 ]
 SEMPRE_REVISAR = ["Medicina", "Humor", "Motivação"]  # nunca entram no ar sem você aprovar
 NOTA_MINIMA = 8  # de 0 a 10, para o título e para o texto
