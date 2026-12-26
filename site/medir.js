@@ -59,5 +59,11 @@ if(feed){
 }else document.getElementById('other')?.addEventListener('click',()=>send('conta_outra'));
 
 const v=get();
-if(v==='sim')start();else if(v!=='nao'&&!document.documentElement.hasAttribute('data-sem-aviso'))ask();
+if(v==='sim')start();else if(v!=='nao'&&!document.documentElement.hasAttribute('data-sem-aviso'))addEventListener('DOMContentLoaded',()=>{
+  // Um aviso por vez: se a faixa do app estiver na tela, a pergunta espera ela sair (no máximo 20 segundos)
+  const f=document.getElementById('faixa');if(!f)return ask();
+  let t;const vez=()=>{clearTimeout(t);removeEventListener('koanzo-faixa-saiu',vez);f.remove();if(!get()&&!document.getElementById('medir'))ask()};
+  const espera=()=>t=setTimeout(()=>document.querySelector('dialog[open]')?espera():vez(),20000);
+  addEventListener('koanzo-faixa-saiu',vez);espera();
+});
 }
