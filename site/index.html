@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Koanzo</title>
-<meta name="claude:search" content="Koanzo, protótipo de um feed de rolagem infinita em português. A pessoa escolhe os temas numa tela inicial (histórias reais, curiosidades, ciência, medicina, motivação, humor, trechos de livros) e rola um card de texto por tela, com uma pausa a cada dez, podendo curtir, salvar, compartilhar como texto ou imagem e conferir a fonte. Visual limpo, só tipografia, parecido com um TikTok de texto ou o Deepstash.">
+<meta name="claude:search" content="Koanzo, protótipo de um feed de rolagem infinita em português. A pessoa escolhe os temas numa tela inicial (histórias reais, curiosidades, ciência, medicina, motivação, humor, trechos de livros) e rola um card de texto por tela, com alguns cards sorteados em formato carrossel e uma pausa a cada dez, podendo curtir, salvar, compartilhar como texto ou imagem e conferir a fonte. Visual limpo, só tipografia, parecido com um TikTok de texto ou o Deepstash.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
 <style>
@@ -36,6 +36,15 @@ article{min-height:100%;max-width:640px;margin:auto;padding:8px 24px 10px;displa
 .info{margin-top:12px;font-size:17px;line-height:1.43}.info p{margin:0 0 10px;text-wrap:pretty}
 .info a{color:var(--dim);font-size:15px;display:inline-block;padding:8px 0}
 .pause{justify-content:center}
+.car{flex:1 0 auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -24px}
+.car::-webkit-scrollbar{display:none}
+.car .txt{flex:0 0 100%;padding:0 24px;scroll-snap-align:start;scroll-snap-stop:always}
+.car .info{font-size:20px;line-height:1.5}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.nav button{min-width:76px;text-align:left}.nav button:last-child{text-align:right;color:var(--ink)}
+.nav button:disabled{visibility:hidden}
+.nav i{display:inline-block;width:7px;height:7px;margin:0 4px;border-radius:50%;background:var(--line)}
+.nav i.on{background:var(--ink)}
 .act{display:flex;gap:28px;border-top:1px solid var(--line);padding-top:8px}
 </style>
 <header><h1>Koanzo</h1><span id="tag">Pare. Pense. Aprenda.</span><div id="nav" hidden><button id="topics">Temas</button><button id="open">Salvos</button></div></header>
@@ -120,12 +129,20 @@ const pick=()=>{
   return p[Math.random()*p.length|0];
 };
 const paras=c=>c.x?c.x.split('\n').map(p=>`<p>${esc(p)}</p>`).join(''):'';
-const html=c=>`<article data-id="${esc(c.id)}"><div class="txt"><p class="cat">${esc(c.c)}</p><p class="big${c.t.length>70?' long':''}">${esc(c.t)}</p>${c.by?`<p class="by">${esc(c.by)}</p>`:''}${c.r?'<button class="more" data-a="more" aria-expanded="false">Ver resposta</button>':''}${c.x?`<div class="info"${c.r?' hidden':''}>${paras(c)}${c.c==='Medicina'?'<p class="note">Informação geral. Não substitui consulta médica.</p>':''}${c.s?`<a href="${link(c.s[1])}" target="_blank" rel="noopener">Fonte: ${esc(c.s[0])}</a>`:c.q?`<a href="https://pt.wikipedia.org/w/index.php?search=${encodeURIComponent(c.q)}" target="_blank" rel="noopener">Conferir na Wikipédia</a>`:''}</div>`:''}</div><div class="act"><button data-a="like" aria-pressed="${S.like.has(c.id)}">${S.like.has(c.id)?'Curtido':'Curtir'}</button><button data-a="save" aria-pressed="${S.save.has(c.id)}">${S.save.has(c.id)?'Salvo':'Salvar'}</button><button data-a="share">Compartilhar</button></div></article>`;
+// Carrossel: sorteado entre os cards com complemento. A primeira tela traz a informação; as outras, o resto
+const CHANCE=.35,NEVER=['avc']; // o card de AVC fica sempre inteiro, para ninguém perder o "ligue 192"
+let since=2;
+const slides=c=>{const p=c.x.split('\n');return c.c==='Humor'||p.length===1?[[],p]:[[p[0]],...p.slice(1).map(x=>[x])]};
+const lucky=c=>{const ok=c.x&&!NEVER.includes(c.id)&&since>0&&(Math.random()<CHANCE||since>=4);since=ok?0:since+1;return ok};
+const foot=c=>`${c.c==='Medicina'?'<p class="note">Informação geral. Não substitui consulta médica.</p>':''}${c.s?`<a href="${link(c.s[1])}" target="_blank" rel="noopener">Fonte: ${esc(c.s[0])}</a>`:c.q?`<a href="https://pt.wikipedia.org/w/index.php?search=${encodeURIComponent(c.q)}" target="_blank" rel="noopener">Conferir na Wikipédia</a>`:''}`;
+const act=c=>`<div class="act"><button data-a="like" aria-pressed="${S.like.has(c.id)}">${S.like.has(c.id)?'Curtido':'Curtir'}</button><button data-a="save" aria-pressed="${S.save.has(c.id)}">${S.save.has(c.id)?'Salvo':'Salvar'}</button><button data-a="share">Compartilhar</button></div>`;
+const html=c=>`<article data-id="${esc(c.id)}"><div class="txt"><p class="cat">${esc(c.c)}</p><p class="big${c.t.length>70?' long':''}">${esc(c.t)}</p>${c.by?`<p class="by">${esc(c.by)}</p>`:''}${c.r?'<button class="more" data-a="more" aria-expanded="false">Ver resposta</button>':''}${c.x?`<div class="info"${c.r?' hidden':''}>${paras(c)}${foot(c)}</div>`:''}</div>${act(c)}</article>`;
+const carousel=c=>{const S=slides(c),n=S.length;return `<article data-id="${esc(c.id)}"><div class="car" tabindex="-1">${S.map((p,i)=>`<div class="txt"><p class="cat">${i?esc(c.t):esc(c.c)}</p>${i?'':`<p class="big${c.t.length>70?' long':''}">${esc(c.t)}</p>${c.by?`<p class="by">${esc(c.by)}</p>`:''}`}${p.length?`<div class="info">${p.map(x=>`<p>${esc(x)}</p>`).join('')}${i===n-1?foot(c):''}</div>`:''}</div>`).join('')}</div><div class="nav"><button data-a="prev" disabled>Voltar</button><span role="img" aria-label="Tela 1 de ${n}">${S.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('')}</span><button data-a="next">Continuar</button></div>${act(c)}</article>`};
 // Pausa a cada 10 cards
 const PAUSES=['Qual desses você vai contar para alguém hoje?','O que você leu aqui que ainda não sabia ontem?','Algum desses cards mudou o jeito como você vê alguma coisa?','Se fosse para guardar só um, qual seria?','Respire fundo. Do que você ainda se lembra?','Que pergunta ficou na sua cabeça?'];
 let count=0,turn=Math.random()*PAUSES.length|0;
 const pause=()=>`<article class="pause"><p class="cat">Pausa</p><p class="big">${PAUSES[turn++%PAUSES.length]}</p><p class="by">Continue quando quiser.</p></article>`;
-const add=(n,first)=>{let h='';while(n--){const c=first||pick();first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h)};
+const add=(n,first)=>{let h='';while(n--){const c=first||pick(),whole=!!first;first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=!whole&&lucky(c)?carousel(c):html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h)};
 const paint=()=>{for(const b of document.querySelectorAll('[data-a=like],[data-a=save]')){const a=b.dataset.a,on=S[a].has(b.closest('[data-id]').dataset.id);b.setAttribute('aria-pressed',on);b.textContent=a==='like'?(on?'Curtido':'Curtir'):(on?'Salvo':'Salvar')}};
 const list=()=>{$('list').innerHTML=[...S.save].reverse().filter(i=>by[i]).map(i=>`<li data-id="${esc(i)}"><p>${esc(by[i].t)}</p>${by[i].by?`<p class="none">${esc(by[i].by)}</p>`:''}${paras(by[i])}<button data-a="drop">Remover</button></li>`).join('')||'<li class="none">Nada salvo ainda. Toque em Salvar num card para guardar aqui.</li>'};
 
@@ -175,15 +192,27 @@ const shared=by[location.hash.slice(1)];
 if(shared&&!sel.size)THEMES.forEach((t,i)=>{sel.add(t[0]);$('t'+i).checked=true});
 show(!!shared||load('feed-ok').size>0&&sel.size>0,shared);
 feed.addEventListener('scroll',()=>{if(!feed.hidden&&feed.scrollHeight-feed.scrollTop<feed.clientHeight*5)add(8)},{passive:true});
+const slide=(car,d)=>car.scrollTo({left:(Math.round(car.scrollLeft/car.clientWidth)+d)*car.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+feed.addEventListener('scroll',e=>{
+  const car=e.target;if(!car.classList.contains('car'))return;
+  const i=Math.round(car.scrollLeft/car.clientWidth),n=car.children.length,nav=car.nextElementSibling;
+  if(nav.dataset.i==i)return;nav.dataset.i=i;
+  nav.firstChild.disabled=!i;nav.lastChild.disabled=i===n-1;
+  const dots=nav.children[1];dots.setAttribute('aria-label',`Tela ${i+1} de ${n}`);
+  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+},{capture:true,passive:true});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.closest('[data-id]').dataset.id,c=by[id];
   if(a==='more'){const i=b.nextElementSibling;i.hidden=!i.hidden;b.setAttribute('aria-expanded',!i.hidden);b.textContent=i.hidden?'Ver resposta':'Esconder'}
+  else if(a==='prev'||a==='next')slide(b.closest('article').querySelector('.car'),a==='next'?1:-1);
   else if(a==='share')share(c);
   else if(a==='drop'){S.save.delete(id);store('feed-save',S.save);list();paint()}
   else{S[a].has(id)?S[a].delete(id):S[a].add(id);store('feed-'+a,S[a]);paint()}
 });
-document.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d||feed.hidden||$('saved').open||$('share').open)return;e.preventDefault();feed.scrollBy({top:d*feed.clientHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+document.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];const side={ArrowRight:1,ArrowLeft:-1}[e.key];
+  if(side&&!feed.hidden&&!$('saved').open&&!$('share').open){const car=[...document.querySelectorAll('.car')].find(x=>{const r=x.getBoundingClientRect(),m=innerHeight/2;return r.top<m&&r.bottom>m});if(car){e.preventDefault();slide(car,side)}return}
+  if(!d||feed.hidden||$('saved').open||$('share').open)return;e.preventDefault();feed.scrollBy({top:d*feed.clientHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('open').onclick=()=>{list();$('saved').showModal()};
 $('close').onclick=()=>$('saved').close();
 }).catch(e=>{console.error(e);const p=document.createElement('p');p.style.padding='24px';p.textContent='Não foi possível carregar os cards. Confira a internet e abra a página de novo.';document.body.append(p)});
