@@ -25,7 +25,7 @@ const passos=outro?['Toque em <b>⋯</b> ou <b>⋮</b>, no canto da tela.',`Esco
   :['Toque em <b>⋮</b>, no canto do navegador.','Escolha <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.','Confirme.'];
 document.head.insertAdjacentHTML('beforeend',`<style>
 html:not(.da-para-instalar) [data-app]{display:none!important}
-.pause [data-app]{align-self:flex-start}
+.pause [data-app],.pause [data-a=segue]{align-self:flex-start}
 #app{width:min(440px,calc(100% - 32px));height:fit-content;max-height:calc(100% - 32px);margin:auto;padding:0;border:0;border-radius:12px;background:var(--bg);color:var(--ink)}
 #app::backdrop{background:#0008}
 #app>div{max-width:none;margin:0;padding:26px 24px 20px}

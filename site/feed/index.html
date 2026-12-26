@@ -202,7 +202,7 @@ const pick=()=>{
   const w=cats.map(c=>[c,base[c]+.5*[...S.like].filter(i=>by[i]?.c===c).length]);
   let r=Math.random()*w.reduce((a,x)=>a+x[1],0),cat=w[0][0];
   for(const [c,v] of w){cat=c;if((r-=v)<0)break}
-  const pool=CARDS.filter(x=>x.c===cat),min=Math.min(...pool.map(x=>seen[x.id]||0)),p=pool.filter(x=>(seen[x.id]||0)===min);
+  const pool=CARDS.filter(x=>x.c===cat&&!preso(x.id)),min=Math.min(...pool.map(x=>seen[x.id]||0)),p=pool.filter(x=>(seen[x.id]||0)===min);
   return p[Math.random()*p.length|0];
 };
 const paras=c=>c.x?c.x.split('\n').map(p=>`<p>${esc(p)}</p>`).join(''):'';
@@ -251,6 +251,45 @@ const eye=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){c
 const add=(n,first)=>{let h='';while(n--){
   if(!first&&(count===4&&voltas<1||count===24&&voltas<2)){const i=again();voltas=count===4?1:2;if(i){const c=by[i];seen[i]=1;last=c.c;h+=(c.p?guess:html)(c,ha(i));count++;continue}}
   const c=first||pick(),whole=!!first;first=0;last=c.c;seen[c.id]=(seen[c.id]||0)+1;h+=open(c)?guess(c):!whole&&lucky(c)?carousel(c):html(c);if(++count%10===0)h+=pause()}feed.insertAdjacentHTML('beforeend',h);feed.querySelectorAll('.volta:not([data-eye])').forEach(a=>{a.dataset.eye=1;eye.observe(a)});favs()};
+// Os cinco de hoje: quatro cards e um palpite, os mesmos para todo mundo. A resposta do palpite só abre no dia seguinte.
+// H = {dia, ids, q: palpite, g: chute, n: quantos já viu, fim, o: palpite de ontem à espera da resposta, h: os que já saíram}
+const data=()=>{const d=new Date;return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const sorte=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0};
+let H=null;try{H=JSON.parse(localStorage.getItem('koanzo-hoje'))}catch{}
+const guarda=()=>{try{localStorage.setItem('koanzo-hoje',JSON.stringify(H))}catch{}};
+const novoDia=()=>{
+  const dia=data();if(H?.dia===dia)return;
+  const o=H?.q&&Number.isInteger(H.g)?{id:H.q,g:H.g,dia:H.dia}:H?.o||null,h=[...(H?.h||[]),...(H?.ids||[]),H?.q].filter(Boolean).slice(-120);
+  const ordem=l=>l.sort((a,b)=>sorte(dia+a)-sorte(dia+b)),livres=CARDS.filter(c=>!h.includes(c.id));
+  const q=ordem(livres.filter(c=>open(c)&&c.id!==o?.id).map(c=>c.id))[0]||null,ids=[];
+  for(const t of ordem(THEMES.map(t=>t[0]).filter(t=>t!=='Medicina'))){
+    const i=ordem(livres.filter(c=>c.c===t&&!c.p).map(c=>c.id))[0];if(i)ids.push(i);if(ids.length===(q?4:5))break}
+  H={dia,ids,q,n:0,o,h};guarda();
+};
+novoDia();
+const preso=i=>i===H.o?.id||i===H.q&&!(i in chutes);
+const guardado=c=>`<p class="cat">${esc(c.c)}</p><p class="big${c.p[0].length>70?' long':''}">${esc(c.p[0])}</p><p class="res" style="margin:22px 0 4px">Palpite guardado: “${esc(c.p[1][H.g])}”.</p><p style="margin:0">A resposta abre amanhã, logo na chegada.</p>`;
+const adeus=()=>`Amanhã tem mais cinco${Number.isInteger(H.g)?', e a resposta do seu palpite':''}.`;
+const hoje=()=>{
+  let h='';const o=H.o&&by[H.o.id];
+  if(o?.p?.[1][H.o.g]!==undefined&&!(o.id in chutes)){
+    const um=(new Date(H.dia+'T12:00')-new Date(H.o.dia+'T12:00'))/864e5<1.5;
+    h+=`<article data-id="${esc(o.id)}" class="ontem"><div class="txt" aria-live="polite"><p class="res">${um?'O palpite de ontem':'O seu último palpite'}</p><p class="cat">${esc(o.c)}</p><p class="big${o.p[0].length>70?' long':''}">${esc(o.p[0])}</p><p class="by">Você disse “${esc(o.p[1][H.o.g])}”. Será?</p><div class="chute"><button data-a="abrir">Ver a resposta</button></div></div>${act(o)}</article>`;
+  }
+  if(!H.fim){
+    const l=[...H.ids,H.q].filter(i=>by[i]&&!(i===H.q&&i in chutes));
+    l.forEach((i,k)=>{const c=by[i],q=i===H.q;if(k<H.n&&!(q&&!Number.isInteger(H.g)))return;seen[i]=1;
+      let a=q?guess(c):html(c);if(q&&Number.isInteger(H.g))a=a.replace(/(<div class="txt"[^>]*>)[\s\S]*<\/div><\/div>(<div class="act">)/,(m,x,y)=>x+guardado(c)+'</div>'+y);
+      if(q)a=a.replace('Qual é o seu palpite?','Dê o seu palpite hoje. A resposta abre amanhã.');
+      h+=a.replace('<article ',`<article class="dia" data-k="${k+1}" `).replace('<p class="cat">',`<p class="res">Hoje, ${k+1} de ${l.length}</p><p class="cat">`)});
+    h+=`<article class="pause fim"><svg class="koala" viewBox="0 0 398 278" aria-hidden="true"><use href="#koala"/></svg><p class="big">Por hoje é isso.</p><p class="by">${adeus()}</p><button class="more" data-a="segue">Quero ler mais um pouco</button></article>`;
+  }
+  feed.insertAdjacentHTML('beforeend',h);feed.querySelectorAll('.dia,.fim').forEach(a=>olho.observe(a));
+};
+const olho=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const a=e.target;olho.unobserve(a);
+  if(a.classList.contains('fim')){if(!H.fim)window.koanzoMedir?.send('dia_completo');H.fim=true}else H.n=Math.max(H.n,+a.dataset.k);guarda()}},{root:feed,threshold:.6});
+// No app que fica aberto de um dia para o outro, traz os cards do novo dia
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&H.dia!==data()&&!document.querySelector('dialog[open]'))location.reload()});
 const paint=()=>{for(const b of document.querySelectorAll('[data-a=like],[data-a=save]')){const a=b.dataset.a,on=S[a].has(b.closest('[data-id]').dataset.id);b.setAttribute('aria-pressed',on);b.textContent=a==='like'?(on?'Curtido':'Curtir'):(on?'Salvo':'Salvar')}favs()};
 let col='';
 const list=()=>{
@@ -283,7 +322,7 @@ const lights=on=>{
 $('lamp').onclick=()=>skip&&skip();
 $('mode').onclick=()=>{if(skip)return;const on=dark();calm.matches?setMode(on?'light':'dark'):lights(on)};
 night.addEventListener('change',face);face();
-const show=(f,first)=>{$('pick').hidden=$('tag').hidden=f;feed.hidden=$('nav').hidden=!f;if(f){feed.innerHTML='';last='';count=0;add(8,first);feed.scrollTop=0;feed.focus({preventScroll:true})}else $('go').disabled=!sel.size};
+const show=(f,first)=>{$('pick').hidden=$('tag').hidden=f;feed.hidden=$('nav').hidden=!f;if(f){feed.innerHTML='';last='';count=0;if(first)add(1,first);hoje();add(8);feed.scrollTop=0;feed.focus({preventScroll:true})}else $('go').disabled=!sel.size};
 $('themes').addEventListener('change',e=>{e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);store('feed-temas',sel);$('go').disabled=!sel.size});
 $('themes').addEventListener('submit',e=>{e.preventDefault();if(sel.size){store('feed-ok',['1']);show(true)}});
 $('topics').onclick=()=>show(false);
@@ -347,12 +386,17 @@ feed.addEventListener('scroll',e=>{
 },{capture:true,passive:true});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
-  const a=b.dataset.a,id=b.closest('[data-id]').dataset.id,c=by[id];
+  const a=b.dataset.a,id=b.closest('[data-id]')?.dataset.id,c=by[id];
+  if(a==='segue')return feed.scrollBy({top:feed.clientHeight,behavior:calm.matches?'auto':'smooth'});
   if(a==='more'){const i=b.nextElementSibling;i.hidden=!i.hidden;b.setAttribute('aria-expanded',!i.hidden);b.textContent=i.hidden?b.dataset.l:'Esconder'}
   else if(a==='prev'||a==='next')slide(b.closest('article').querySelector('.car'),a==='next'?1:-1);
   else if(a==='share')share(c);
-  else if(a==='chute'){
-    chutes[id]=+b.dataset.i;try{localStorage.setItem('koanzo-palpites',JSON.stringify(chutes))}catch{}
+  else if(a==='chute'&&b.closest('.dia')){
+    H.g=+b.dataset.i;guarda();const t=b.closest('.txt'),r=t.querySelector('.res').outerHTML;t.innerHTML=r+guardado(c);t.tabIndex=-1;t.focus({preventScroll:true});
+    const p=feed.querySelector('.fim .by');if(p)p.textContent=adeus();window.koanzoMedir?.send('palpite_do_dia',{card_id:id});
+  }
+  else if(a==='chute'||a==='abrir'){
+    if(a==='abrir'){chutes[id]=H.o.g;H.o=null;guarda();window.koanzoMedir?.send('voltou_pela_resposta',{card_id:id})}else chutes[id]=+b.dataset.i;try{localStorage.setItem('koanzo-palpites',JSON.stringify(chutes))}catch{}
     const t=b.closest('.txt'),n=document.createElement('template');n.innerHTML=html(c);t.innerHTML=result(c)+n.content.querySelector('.txt').innerHTML;t.tabIndex=-1;t.focus({preventScroll:true});favs();
     window.koanzoMedir?.send('palpite',{card_id:id,acertou:chutes[id]===c.p[2]?'sim':'nao'});
   }
