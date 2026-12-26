@@ -234,7 +234,7 @@ const draw=c=>{
   k.width=W;k.height=H;
   const wrap=t=>t.split('\n').map(p=>{const o=[];let l='';for(const w of p.split(' ')){const n=l?l+' '+w:w;if(l&&g.measureText(n).width>W-2*M){o.push(l);l=w}else l=n}return o.concat(l)});
   let f=1.25,T,X,B,h;
-  do{f-=.05;F(500,72*f);T=wrap(c.t)[0];F(400,29);B=c.by?wrap(c.by)[0]:[];F(400,38*f);X=c.x&&!c.r?wrap(c.x):[];
+  do{f-=.05;F(500,72*f);T=wrap(c.t)[0];F(400,29);B=c.by?wrap(c.by)[0]:[];F(400,38*f);X=c.x&&(!c.r||c.c==='Humor')?wrap(c.x):[];
     h=T.length*84*f+(B.length?16+B.length*40:0)+(X.length?34*f+X.flat().length*54*f+(X.length-1)*22*f:0)}while(h>H-390&&f>.4);
   g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textBaseline='top';
   g.fillStyle='#457962';F(400,32);g.fillText(c.c,M,M);

@@ -41,15 +41,15 @@ jobs:
           python3 feed.py aprovar "$GITHUB_EVENT_PATH" | tee saida.txt
           N=$(tail -n 1 saida.txt)
           rm saida.txt
-          if [ "$N" != "0" ]; then
+          if ! git diff --quiet -- site/cards.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add site/cards.json
-            git commit -m "Publica $N cards aprovados"
+            git commit -m "Revisão: $N"
             git pull --rebase
             git push
           fi
-          gh issue comment "$ISSUE" --body "$N cards novos indo para o feed."
+          gh issue comment "$ISSUE" --body "Feito: $N. O site atualiza em um minuto."
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

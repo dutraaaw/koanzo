@@ -1,23 +1,24 @@
-name: Gerar rascunhos
+name: Gerar cards
 
 on:
   schedule:
-    - cron: "17 11 * * 1" # toda segunda, 8h17 em Brasília
+    - cron: "17 11 * * *" # todo dia, 8h17 em Brasília
   workflow_dispatch: # botão "Run workflow"
 
 permissions:
   contents: write
   issues: write
+  actions: write # para acionar o Publicar
 
 concurrency: gerar
 
 jobs:
   gerar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Pedir rascunhos ao Gemini
+      - name: Escrever e checar com o Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
@@ -26,15 +27,29 @@ jobs:
             exit 1
           fi
           python3 -u feed.py gerar
-      - name: Abrir a issue de revisão
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh label create rascunhos --color d1331f --force
-          gh issue create --title "Rascunhos de $(date +%d/%m/%Y)" --label rascunhos --body-file rascunhos.md
-      - name: Guardar os assuntos já usados
+      - name: Guardar os cards que passaram
+        id: guardar
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add usados.json
-          git diff --cached --quiet || { git commit -m "Assuntos já usados" && git pull --rebase && git push; }
+          git diff --cached --quiet || git commit -m "Assuntos já usados"
+          git pull --rebase
+          N=$(python3 feed.py juntar)
+          if [ "$N" != "0" ]; then
+            git add site/cards.json
+            git commit -m "Publica $N cards que passaram na checagem"
+          fi
+          git push
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+      - name: Atualizar o site
+        if: steps.guardar.outputs.n != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run publicar.yml --ref main
+      - name: Abrir a issue do dia
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create rascunhos --color 0b6b46 --force
+          gh issue create --title "$(cat titulo.txt)" --label rascunhos --body-file rascunhos.md
